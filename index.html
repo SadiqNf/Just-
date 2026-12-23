@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pure Voice - Mic Recording &amp; Soundwave</title>
+    <script>(function(){var ow=console.warn;console.warn=function(){if(arguments[0]&&String(arguments[0]).indexOf("cdn.tailwindcss.com")!==-1)return;return ow.apply(console,arguments);};})();</script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="w-full m-0 p-3 sm:p-5 bg-[#0b0e17] text-slate-50 flex flex-col justify-between select-none">
+
+    <!-- Header: Status Indicator + FL Studio Controls (Audio Settings, Recording Setup, Vocal Chain, Fruity Limiter, Latency Fix) + Time Signature & Count-In -->
+    <header class="w-full flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800/80 shrink-0 relative z-40">
+        <div class="flex items-center gap-2">
+            <span id="recDotWrapper" class="relative flex h-2.5 w-2.5">
+                <span id="recPing" class="hidden animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                <span id="recDot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#ac8e0f]"></span>
+            </span>
+            <h1 class="text-sm sm:text-base font-black tracking-tight text-white">
+                Pure Voice • Mic Recorder
+            </h1>
+            <span id="recLabelText" class="text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-slate-900 border border-[#ac8e0f]/50 text-slate-300">
+                READY
+            </span>
+            <span id="leftTakeCountLabel" class="text-[10px] font-semibold text-slate-400">
+                0 takes
+            </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 relative">
+            <!-- Step 1: FL Studio Audio Settings -->
+            <button id="openAudioSettingsBtn" type="button" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-slate-900 border border-slate-700 text-slate-200 hover:border-[#ac8e0f] cursor-pointer transition-colors" title="Options → Audio Settings (Device, ASIO Panel, Buffer Length, 48kHz, Playback Tracking)">
+                Audio Settings
+            </button>
+
+            <!-- Step 2 & Bonus Tips: FL Studio Recording Setup -->
+            <button id="openRecSetupBtn" type="button" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-slate-900 border border-slate-700 text-slate-200 hover:border-[#ac8e0f] cursor-pointer transition-colors" title="Recording Setup (Audio Track, Input, External input only, Live Speaker Monitor, Tempo/Key, Bonus Tips)">
+                Recording Setup
+            </button>
+
+            <!-- Step 4: FL Studio Vocal Chain (Independent SVG Generators on All 5 Slots + FL 25 Presets) -->
+            <button id="openVocalChainBtn" type="button" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-slate-900 border border-slate-700 text-slate-200 hover:border-[#ac8e0f] cursor-pointer transition-colors flex items-center gap-1" title="Creating a Vocal Chain (Pitcher, Parametric EQ 2, Compressor, Reeverb 2, Delay 3)">
+                <span>Vocal Chain</span>
+                <span id="vocalChainBadge" class="text-[9px] font-mono px-1 rounded bg-slate-800 text-[#fde047]">0</span>
+            </button>
+
+            <!-- Single Unified Button: FL Studio Fruity Limiter (Loud & Quiet Vocals — ygbhvuQu3F0) -->
+            <button id="openFruityLimiterBtn" type="button" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-slate-900 border border-slate-700 text-slate-200 hover:border-[#ac8e0f] cursor-pointer transition-colors flex items-center gap-1" title="Fruity Limiter — One Unified Control for Loud &amp; Quiet Vocals">
+                <span>Fruity Limiter</span>
+                <span id="fruityLimiterBadge" class="text-[9px] font-mono px-1 rounded bg-slate-800 text-slate-400">OFF</span>
+            </button>
+
+            <!-- FL Studio Latency Fix (CDAFj03ZdHk — PDC, Disk Recording Compensation, 48kHz & Input Delay) -->
+            <button id="openLatencyFixBtn" type="button" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-slate-900 border border-slate-700 text-slate-200 hover:border-[#ac8e0f] cursor-pointer transition-colors flex items-center gap-1" title="FL Studio Latency Fix (Disk Recording Latency Compensation, Automatic PDC, 48kHz &amp; Input Delay)">
+                <span>Latency Fix</span>
+                <span id="latencyFixBadge" class="text-[9px] font-mono px-1 rounded bg-emerald-950 text-emerald-300">AUTO</span>
+            </button>
+
+            <!-- OBS Pro Mic Filters & ReaEQ SVG Generator (7H1r1fC_HMY — Cpaws Music) -->
+            <button id="openObsMicBtn" type="button" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-slate-900 border border-slate-700 text-slate-200 hover:border-[#ac8e0f] cursor-pointer transition-colors flex items-center gap-1" title="OBS Studio Pro Mic Filters (Noise Suppression, Noise Gate, ReaEQ 4-Band SVG, Compressor, Gain, Limiter)">
+                <span>OBS Pro Mic</span>
+                <span id="obsMicBadge" class="text-[9px] font-mono px-1 rounded bg-slate-800 text-slate-400">0</span>
+            </button>
+
+            <!-- Pro Voice Cleaner (FL Studio + BandLab — Edison Denoise, Limiter Gate, Rumble EQ, Breath Clean) -->
+            <button id="openVoiceCleanerBtn" type="button" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-slate-900 border border-emerald-500/60 text-slate-200 hover:border-emerald-400 cursor-pointer transition-colors flex items-center gap-1" title="Pro Voice Cleaner (FL Studio + BandLab: Edison Denoise, Limiter Gate, Rumble EQ, Breath Clean &amp; Auto-Clean on Monitor)">
+                <span>Voice Cleaner</span>
+                <span id="voiceCleanerBadge" class="text-[9px] font-mono px-1 rounded bg-slate-800 text-slate-400">OFF</span>
+            </button>
+
+            <!-- BandLab-Style Time Signature Button (Opens Beats per bar / Note Value Modal) -->
+            <button id="timeSigBtn" type="button" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-slate-900 border border-slate-700 text-slate-200 hover:border-[#ac8e0f] cursor-pointer transition-colors flex items-center gap-1" title="Time Signature (Beats per bar / Note Value)">
+                <span id="timeSigBtnLabel">4/4</span>
+                <span class="text-[9px] opacity-80">▾</span>
+            </button>
+
+            <!-- BandLab-Style Count-In Selector (Off | 1 bar | 2 bars) -->
+            <div class="relative">
+                <button id="countInToggleBtn" type="button" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-slate-900 border border-slate-700 text-slate-300 hover:border-[#ac8e0f] cursor-pointer transition-colors flex items-center gap-1">
+                    <span id="countInBtnLabel">Count-In: Off</span>
+                    <span class="text-[9px] opacity-80">▾</span>
+                </button>
+                <div id="countInMenu" class="hidden absolute right-0 mt-1.5 w-32 bg-[#121622] border border-[#ac8e0f]/80 rounded-xl shadow-2xl overflow-hidden z-50">
+                    <button type="button" data-countin-bars="0" class="w-full px-3 py-2 text-left text-xs font-bold text-white hover:bg-[#ac8e0f]/30 flex items-center justify-between cursor-pointer">
+                        <span>Off</span>
+                        <span class="countin-check text-[#fde047]">✓</span>
+                    </button>
+                    <button type="button" data-countin-bars="1" class="w-full px-3 py-2 text-left text-xs font-bold text-slate-200 hover:bg-[#ac8e0f]/30 flex items-center justify-between border-t border-slate-800 cursor-pointer">
+                        <span>1 bar</span>
+                        <span class="countin-check hidden text-[#fde047]">✓</span>
+                    </button>
+                    <button type="button" data-countin-bars="2" class="w-full px-3 py-2 text-left text-xs font-bold text-slate-200 hover:bg-[#ac8e0f]/30 flex items-center justify-between border-t border-slate-800 cursor-pointer">
+                        <span>2 bars</span>
+                        <span class="countin-check hidden text-[#fde047]">✓</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Live Equalizer Bars -->
+            <div class="flex items-center gap-1 h-4 px-1" id="recWaveBarsBox">
+                <span class="wave-bar"></span>
+                <span class="wave-bar"></span>
+                <span class="wave-bar"></span>
+                <span class="wave-bar"></span>
+                <span class="wave-bar"></span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Soundwave Stage (Live Recording Draws Directly Onto This Canvas) -->
+    <main class="w-full flex-1 flex flex-col justify-center min-h-0 py-3">
+        <!-- Full-Width Unblocked Timeline Workspace: Soundwave Flows Freely Across Center Playhead -->
+        <div id="timelineWorkspace" class="w-full flex-1 min-h-[200px] max-h-[420px] flex flex-col relative border-y border-slate-800/90 overflow-hidden bg-[#0b0e17]">
+            <!-- Fixed Vertical White Playhead Line Centered at 50% -->
+            <div id="centerPlayhead" class="pointer-events-none absolute top-0 bottom-0 z-30 flex flex-col items-center" style="left: 50%;">
+                <span class="w-2.5 h-2.5 rounded-full bg-white border-2 border-[#ac8e0f] shadow-[0_0_10px_#ffffff]"></span>
+                <div class="w-[2px] flex-1 bg-white/95 shadow-[0_0_8px_rgba(255,255,255,0.9)]"></div>
+                <span class="w-2.5 h-2.5 rounded-full bg-white border-2 border-[#ac8e0f] shadow-[0_0_10px_#ffffff]"></span>
+            </div>
+
+            <!-- Full-Width Time Ruler Strip with Compact Top-Left 00:00.0 Counter & Top-Right Play-Track-While-Rec Switch -->
+            <div class="w-full h-7 bg-[#090c14] border-b border-slate-800/90 relative overflow-hidden shrink-0">
+                <canvas id="rulerCanvas" class="w-full h-full block"></canvas>
+                <div class="pointer-events-none absolute left-1.5 top-1/2 -translate-y-1/2 z-20 px-2 py-0.5 rounded bg-[#090c14]/90 border border-slate-800/90 flex items-center gap-1.5">
+                    <span id="time-display" class="font-mono text-xs font-extrabold text-white tracking-wider">00:00.0</span>
+                    <span id="trackModePill" class="hidden sm:inline-block text-[9px] font-mono font-bold text-emerald-300 border-l border-slate-700 pl-1.5">Insert 1 • In 1 (Mono)</span>
+                </div>
+                <!-- Top-Right Switch: Play Existing Track While Recording (ON / OFF) -->
+                <button type="button" id="playTrackWhileRecBtn" class="absolute right-1.5 top-1/2 -translate-y-1/2 z-20 px-2 py-0.5 rounded-full bg-emerald-900/90 border border-emerald-400/80 text-[10px] font-extrabold text-emerald-200 flex items-center gap-1.5 cursor-pointer hover:brightness-110 transition-all" title="Switch ON to play existing track while recording; OFF to mute existing track while recording">
+                    <span id="playTrackWhileRecDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <span id="playTrackWhileRecLbl">Play Track: ON</span>
+                </button>
+            </div>
+
+            <!-- Full-Width Soundwave Canvas Area (Left & Right of Playhead Are Both 100% Visible) -->
+            <div id="waveformScrollArea" class="w-full flex-1 relative flex items-center overflow-hidden cursor-grab active:cursor-grabbing touch-none">
+                <!-- Horizontal Center Axis Line -->
+                <div class="absolute inset-x-0 top-1/2 h-[1px] bg-[#ac8e0f]/35 pointer-events-none z-10"></div>
+
+                <!-- Soundwave Drawing Canvas -->
+                <canvas id="waveformCanvas" class="w-full h-full block"></canvas>
+                <!-- Compact Fold/Open Clip Tools Trigger Pill (Bottom-Right of Waveform) -->
+                <button type="button" id="pvClipToolsQuickBtn" class="hidden absolute bottom-2 right-2 z-30 pv-rt-gold-btn px-2.5 py-1 rounded-full text-[10.5px] font-black flex items-center gap-1 cursor-pointer" title="Open Clip &amp; Region Tools">
+                    <span>⋮</span><span>Clip Tools</span>
+                </button>
+
+                <!-- Copy Down Multi-Select Confirmation Panel (Yes Copy / No Copy) -->
+                <div id="pvCopyDownSelectPanel" class="hidden absolute top-2 right-2 z-40 w-44 sm:w-48 bg-[#14141c]/95 backdrop-blur-md border-2 border-[#ac8e0f] rounded-2xl shadow-[0_12px_32px_rgba(0,0,0,0.9)] p-2.5 flex flex-col gap-2">
+                    <div class="flex items-center justify-between border-b border-[#ac8e0f]/40 pb-1.5">
+                        <span class="text-[10px] font-black uppercase tracking-wider text-[#fde047]">Copy Down</span>
+                        <span id="pvCopyDownCountBadge" class="text-[10px] font-mono font-black text-white bg-slate-900 border border-[#ac8e0f]/60 px-1.5 py-0.5 rounded-md">0 selected</span>
+                    </div>
+                    <p class="text-[10px] leading-snug text-slate-300">Tap clips on the waveform to select, then confirm.</p>
+                    <div class="flex flex-col gap-1.5">
+                        <button type="button" id="pvConfirmCopyDownYesBtn" class="pv-rt-gold-btn w-full py-1.5 rounded-xl text-xs font-black text-white cursor-pointer flex items-center justify-center gap-1.5"><span>✓</span><span>Yes Copy</span></button>
+                        <button type="button" id="pvCancelCopyDownNoBtn" class="w-full py-1.5 rounded-xl bg-slate-800 hover:bg-red-600/90 text-white text-xs font-black border border-slate-600 cursor-pointer flex items-center justify-center gap-1.5"><span>✕</span><span>No Copy</span></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+            <!-- Full-Height Expanded Vertical Clip & Region Tools Menu (Header to Footer — All 12 Tools Visible) -->
+        <div id="pvInlineRegionToolsMenu" class="hidden w-60 sm:w-64 max-w-[calc(100vw-16px)] bg-black/95 border-2 border-[#ac8e0f] rounded-2xl shadow-[0_14px_38px_rgba(0,0,0,0.95)] flex flex-col overflow-hidden">
+            <div class="flex items-center justify-between px-3 py-2 bg-black border-b border-[#ac8e0f]/50 shrink-0">
+                <span id="pvInlineMenuClipTitle" class="text-[11px] font-black uppercase tracking-wider text-[#fde047] truncate">Clip &amp; Region Tools</span>
+                <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" id="pvFoldMenuBtn" class="w-6 h-6 rounded-lg bg-slate-900 hover:bg-[#ac8e0f] text-[#fde047] hover:text-white text-xs font-black flex items-center justify-center cursor-pointer" title="Fold Back Menu">⌄</button>
+                    <button type="button" id="pvCloseInlineMenuBtn" class="w-6 h-6 rounded-lg bg-slate-900 hover:bg-red-600 text-slate-300 hover:text-white text-xs font-black flex items-center justify-center cursor-pointer" title="Close Menu">✕</button>
+                </div>
+            </div>
+            <div id="pvInlineRtVerticalList" class="flex-1 min-h-0 overflow-y-auto p-2 flex flex-col gap-1">
+                <button id="pvSplitRegionBtn" type="button" class="pv-inline-rt-row w-full flex items-center rounded-xl overflow-hidden cursor-pointer text-left">
+                    <span class="w-11 py-1 flex items-center justify-center shrink-0"><span class="pv-rt-gold-btn w-8 h-8 rounded-full flex items-center justify-center"><svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="2" y1="12" x2="6.5" y2="12" stroke-dasharray="2.2 2.2"/><circle cx="19" cy="6.5" r="2.6"/><circle cx="19" cy="17.5" r="2.6"/><line x1="16.8" y1="8.2" x2="7.5" y2="15.5"/><line x1="16.8" y1="15.8" x2="7.5" y2="8.5"/></svg></span></span>
+                    <span class="flex-1 px-2.5 py-1.5 text-[13px] font-extrabold text-white">Split</span>
+                </button>
+                <button id="pvLoopRegionBtn" type="button" class="pv-inline-rt-row w-full flex items-center rounded-xl overflow-hidden cursor-pointer text-left">
+                    <span class="w-11 py-1 flex items-center justify-center shrink-0"><span class="pv-rt-gold-btn w-8 h-8 rounded-full flex items-center justify-center"><svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9V6.5A1.5 1.5 0 016.5 5H10"/><path d="M19 9V6.5A1.5 1.5 0 0017.5 5H14"/><polyline points="16.5 2.8 14 5 16.5 7.2"/><path d="M19 15v2.5A1.5 1.5 0 0117.5 19H14"/><path d="M5 15v2.5A1.5 1.5 0 006.5 19H10"/><polyline points="7.5 21.2 10 19 7.5 16.8"/><rect x="6.5" y="10.2" width="11" height="3.6" rx="1" fill="currentColor" stroke="none"/></svg></span></span>
+                    <span class="flex-1 px-2.5 py-1.5 text-[13px] font-extrabold text-white">Loop</span>
+                </button>
+                <button id="pvCopyRegionBtn" type="button" class="pv-inline-rt-row w-full flex items-center rounded-xl overflow-hidden cursor-pointer text-left">
+                    <span class="w-11 py-1 flex items-center justify-center shrink-0"><span class="pv-rt-gold-btn w-8 h-8 rounded-full flex items-center justify-center"><svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H6.5A1.5 1.5 0 005 5.5v13A1.5 1.5 0 006.5 20H11"/><path d="M15 4h2.5A1.5 1.5 0 0119 5.5V9"/><rect x="9" y="2.5" width="6" height="3" rx="1" fill="currentColor" stroke="none"/><path d="M11 9.5h5.2L19.5 13v7a1 1 0 01-1 1H11a1 1 0 01-1-1v-9.5a1 1 0 011-1z" fill="currentColor" stroke="none"/></svg></span></span>
+                    <span class="flex-1 px-2.5 py-1.5 text-[13px] font-extrabold text-white">Copy</span>
+                </button>
+                <button id="pvCopyDownRegionBtn" type="button" class="pv-inline-rt-row w-full flex items-center rounded-xl overflow-hidden cursor-pointer text-left">
+                    <span class="w-11 py-1 flex items-center justify-center shrink-0"><span class="pv-rt-gold-btn w-8 h-8 rounded-full flex items-center justify-center"><svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><polyline points="7.5 11.5 12 16 16.5 11.5"/><path d="M5 19.5h14"/></svg></span></span>
+                    <span class="flex-1 px-2.5 py-1.5 text-[13px] font-extrabold text-white">Copy Down</span>
+                </button>
+                <button id="pvDupRegionBtn" type="button" class="pv-inline-rt-row w-full flex items-center rounded-xl overflow-hidden cursor-pointer text-left">
+                    <span class="w-11 py-1 flex items-center justify-center shrink-0"><span class="pv-rt-gold-btn w-8 h-8 rounded-full flex items-center justify-center"><svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6.5L19.5 8v10a1.5 1.5 0 01-1.5 1.5H9.5A1.5 1.5 0 018 18V5.5A1.5 1.5 0 019.5 4z"/><path d="M5.5 7.5h6l3.5 3.5v8.5a1.5 1.5 0 01-1.5 1.5h-8A1.5 1.5 0 014 19.5V9a1.5 1.5 0 011.5-1.5z" fill="currentColor" stroke="#080a10" stroke-width="1.1"/></svg></span></span>
+                    <span class="flex-1 px-2.5 py-1.5 text-[13px] font-extrabold text-white">Duplicate</span>
+                </button>
+                <button id="pvDelRegionBtn" type="button" class="pv-inline-rt-row w-full flex items-center rounded-xl overflow-hidden cursor-pointer text-left">
+                    <span class="w-11 py-1 flex items-center justify-center shrink-0"><span class="pv-rt-gold-btn w-8 h-8 rounded-full flex items-center justify-center"><svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M9 3.5A1.5 1.5 0 0110.5 2h3A1.5 1.5 0 0115 3.5V5h4.5a1 1 0 110 2h-15a1 1 0 110-2H9V3.5z"/><path d="M6.2 8.5h11.6l-1 11.8A2 2 0 0114.8 22H9.2a2 2 0 01-2-1.7l-1-11.8z"/></svg></span></span>
+                    <span class="flex-1 px-2.5 py-1.5 text-[13px] font-extrabold text-red-300">Delete</span>
+                </button>
+                <button type="button" data-pv-inline-rt="gain" class="pv-inline-rt-row w-full flex items-center rounded-xl overflow-hidden cursor-pointer text-left">
+                    <span class="w-11 py-1 flex items-center justify-center shrink-0"><span class="pv-rt-gold-btn w-8 h-8 rounded-full flex items-center justify-center"><svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/><path d="M15.54 8.46a5 5 0 010 7.07"/><path d="M19.07 4.93a10 10 0 010 14.14"/></svg></span></span>
+                    <span class="flex-1 px-2.5 py-1.5 text-[13px] font-extrabold text-white">Gain</span>
+                </button>
+                <button type="button" data-pv-inline-rt="transpose" class="pv-inline-rt-row w-full flex items-center rounded-xl overflow-hidden cursor-pointer text-left">
+                    <span class="w-11 py-1 flex items-center justify-center shrink-0"><span class="pv-rt-gold-btn w-8 h-8 rounded-full flex items-center justify-center"><svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="18" cy="16" r="3" fill="currentColor"/></svg></span></span>
+                    <span class="flex-1 px-2.5 py-1.5 text-[13px] font-extrabold text-white">Transpose</span>
+                </button>
+                <button type="button" data-pv-inline-rt="timestretch" class="pv-inline-rt-row w-full flex items-center rounded-xl overflow-hidden cursor-pointer text-left">
+                    <span class="w-11 py-1 flex items-center justify-center shrink-0"><span class="pv-rt-gold-btn w-8 h-8 rounded-full flex items-center justify-center"><svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 8 3 12 7 16"/><polyline points="17 8 21 12 17 16"/><line x1="3" y1="12" x2="21" y2="12"/></svg></span></span>
+                    <span class="flex-1 px-2.5 py-1.5 text-[13px] font-extrabold text-white">Stretch</span>
+                </button>
+                <button type="button" data-pv-inline-rt="shift" class="pv-inline-rt-row w-full flex items-center rounded-xl overflow-hidden cursor-pointer text-left">
+                    <span class="w-11 py-1 flex items-center justify-center shrink-0"><span class="pv-rt-gold-btn w-8 h-8 rounded-full flex items-center justify-center"><svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="12" x2="16" y2="12"/><polyline points="12 7.5 16.5 12 12 16.5"/><line x1="20" y1="5" x2="20" y2="19"/></svg></span></span>
+                    <span class="flex-1 px-2.5 py-1.5 text-[13px] font-extrabold text-white">Shift</span>
+                </button>
+                <button type="button" data-pv-inline-rt="fade" class="pv-inline-rt-row w-full flex items-center rounded-xl overflow-hidden cursor-pointer text-left">
+                    <span class="w-11 py-1 flex items-center justify-center shrink-0"><span class="pv-rt-gold-btn w-8 h-8 rounded-full flex items-center justify-center"><svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16V5L4 19z" fill="currentColor" fill-opacity="0.28"/><path d="M4 19L20 5"/></svg></span></span>
+                    <span class="flex-1 px-2.5 py-1.5 text-[13px] font-extrabold text-white">Fade &amp; Dip</span>
+                </button>
+                <button type="button" data-pv-inline-rt="reverse" class="pv-inline-rt-row w-full flex items-center rounded-xl overflow-hidden cursor-pointer text-left">
+                    <span class="w-11 py-1 flex items-center justify-center shrink-0"><span class="pv-rt-gold-btn w-8 h-8 rounded-full flex items-center justify-center"><svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="8 5 4 9 8 13"/><line x1="4" y1="9" x2="20" y2="9"/><polyline points="16 11 20 15 16 19"/><line x1="20" y1="15" x2="4" y2="15"/></svg></span></span>
+                    <span class="flex-1 px-2.5 py-1.5 text-[13px] font-extrabold text-white">Reverse</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Region Loop Selector Bar (⊘, 2x, 4x, 8x, 16x) -->
+        <div id="pvRegionLoopControlBar" class="hidden w-full mt-2 px-2.5 py-2 bg-[#0d111a] border border-[#ac8e0f]/80 rounded-xl flex flex-col gap-1.5 shadow-xl shrink-0">
+            <div class="flex items-center justify-between px-1">
+                <span class="text-[10px] font-black uppercase tracking-wider text-[#fde047]">↻ Region Loop Repeats</span>
+                <span id="pvRegionLoopStatusLbl" class="text-[10px] font-mono font-bold text-white">No Loop (1x)</span>
+                <button type="button" id="pvCloseRegionLoopBarBtn" class="text-xs font-bold text-slate-400 hover:text-white px-1.5 cursor-pointer">✕</button>
+            </div>
+            <div class="grid grid-cols-5 gap-1.5">
+                <button type="button" data-pv-reg-loop="1" class="pv-reg-loop-opt-btn py-1 rounded-lg text-xs font-black pv-rt-gold-btn cursor-pointer">⊘</button>
+                <button type="button" data-pv-reg-loop="2" class="pv-reg-loop-opt-btn py-1 rounded-lg text-xs font-black bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">2x</button>
+                <button type="button" data-pv-reg-loop="4" class="pv-reg-loop-opt-btn py-1 rounded-lg text-xs font-black bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">4x</button>
+                <button type="button" data-pv-reg-loop="8" class="pv-reg-loop-opt-btn py-1 rounded-lg text-xs font-black bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">8x</button>
+                <button type="button" data-pv-reg-loop="16" class="pv-reg-loop-opt-btn py-1 rounded-lg text-xs font-black bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">16x</button>
+            </div>
+        </div>
+
+        <!-- Floating Paste Clip Bar -->
+        <div id="pvPasteClipFloatingBar" class="hidden w-full mt-2 flex items-center justify-between gap-2 bg-[#0e1320] border border-[#ac8e0f]/85 rounded-full px-3.5 py-1.5 shadow-lg shrink-0">
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="text-xs shrink-0">📋</span>
+                <span id="pvPasteClipBtnLabel" class="text-[11px] font-mono font-bold text-[#fde047] truncate">Copied Clip Ready</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" id="pvPasteClipHereBtn" class="pv-rt-gold-btn px-3 py-1 rounded-full text-[10.5px] font-black cursor-pointer">Paste at Playhead</button>
+                <button type="button" id="pvDismissPasteBarBtn" class="w-6 h-6 rounded-full bg-slate-800 hover:bg-red-600 text-white text-[10px] font-black flex items-center justify-center cursor-pointer">✕</button>
+            </div>
+        </div>
+
+        <!-- Foldable Inline Active Region Tool Controls Dock (Directly Below Waveform) -->
+        <div id="pvInlineRegionToolDock" class="hidden w-full mt-2 bg-[#0f1422] border-2 border-[#ac8e0f]/85 rounded-2xl p-2.5 shadow-2xl shrink-0 max-h-[38vh] overflow-y-auto">
+            <div class="flex items-center justify-between gap-2 pb-1.5 mb-2 border-b border-slate-800">
+                <div class="flex items-center gap-1.5 min-w-0">
+                    <button type="button" id="pvInlineDockShowMenuBtn" class="pv-rt-gold-btn px-2 py-1 rounded-lg text-[10px] font-black cursor-pointer shrink-0">☰ Tools</button>
+                    <span id="pvInlineDockActiveTitle" class="text-[11px] font-black text-[#fde047] uppercase tracking-wider truncate">🔊 Gain</span>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" id="pvInlineResetRegionBtn" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[10px] font-extrabold border border-slate-700 cursor-pointer">↺ Reset</button>
+                    <button type="button" id="pvFoldDockArrowBtn" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-[#ac8e0f] text-[#fde047] hover:text-white text-xs font-black border border-slate-700 cursor-pointer" title="Fold / Expand Tool Panel">⌄</button>
+                    <button type="button" id="pvCloseInlineDockBtn" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-red-600/90 text-white text-[10px] font-black cursor-pointer">✕</button>
+                </div>
+            </div>
+            <div id="pvInlineToolPanelsHost">
+                <!-- Gain -->
+                <div data-pv-inline-panel="gain" class="pv-inline-rt-panel space-y-2">
+                    <div class="flex items-center justify-between"><span class="text-xs font-extrabold text-slate-200">Region Volume Gain</span><span id="pvInGainValLbl" class="text-xs font-mono font-black text-white bg-slate-950 px-2 py-0.5 rounded-lg border border-[#ac8e0f]/50">+0.0 dB</span></div>
+                    <input type="range" id="pvInGainSlider" min="-18" max="18" value="0" step="0.5" class="w-full">
+                    <div class="grid grid-cols-4 gap-1.5">
+                        <button type="button" data-pv-gain-preset="-6" class="py-1 rounded-xl bg-slate-800 hover:bg-[#ac8e0f] text-xs font-extrabold text-white cursor-pointer">-6 dB</button>
+                        <button type="button" data-pv-gain-preset="0" class="py-1 rounded-xl bg-slate-800 hover:bg-[#ac8e0f] text-xs font-extrabold text-white cursor-pointer">0 dB</button>
+                        <button type="button" data-pv-gain-preset="3" class="py-1 rounded-xl bg-slate-800 hover:bg-[#ac8e0f] text-xs font-extrabold text-white cursor-pointer">+3 dB</button>
+                        <button type="button" data-pv-gain-preset="6" class="py-1 rounded-xl bg-slate-800 hover:bg-[#ac8e0f] text-xs font-extrabold text-white cursor-pointer">+6 dB</button>
+                    </div>
+                </div>
+                <!-- Transpose -->
+                <div data-pv-inline-panel="transpose" class="pv-inline-rt-panel hidden space-y-2">
+                    <div class="flex items-center justify-between"><span class="text-xs font-extrabold text-slate-200">Transpose Pitch (Semitones)</span><span id="pvInTransposeValLbl" class="text-xs font-mono font-black text-white bg-slate-950 px-2 py-0.5 rounded-lg border border-[#ac8e0f]/50">0 st</span></div>
+                    <input type="range" id="pvInTransposeSlider" min="-12" max="12" value="0" step="1" class="w-full">
+                    <div class="grid grid-cols-5 gap-1.5">
+                        <button type="button" data-pv-tr-preset="-12" class="py-1 rounded-xl bg-slate-800 hover:bg-[#ac8e0f] text-[11px] font-extrabold text-white cursor-pointer">-12</button>
+                        <button type="button" data-pv-tr-preset="-3" class="py-1 rounded-xl bg-slate-800 hover:bg-[#ac8e0f] text-[11px] font-extrabold text-white cursor-pointer">-3</button>
+                        <button type="button" data-pv-tr-preset="0" class="py-1 rounded-xl bg-slate-800 hover:bg-[#ac8e0f] text-[11px] font-extrabold text-white cursor-pointer">0</button>
+                        <button type="button" data-pv-tr-preset="3" class="py-1 rounded-xl bg-slate-800 hover:bg-[#ac8e0f] text-[11px] font-extrabold text-white cursor-pointer">+3</button>
+                        <button type="button" data-pv-tr-preset="12" class="py-1 rounded-xl bg-slate-800 hover:bg-[#ac8e0f] text-[11px] font-extrabold text-white cursor-pointer">+12</button>
+                    </div>
+                </div>
+                <!-- Stretch -->
+                <div data-pv-inline-panel="timestretch" class="pv-inline-rt-panel hidden space-y-2">
+                    <div class="flex items-center justify-between"><span class="text-xs font-extrabold text-slate-200">Timestretch Speed</span><span id="pvInStretchValLbl" class="text-xs font-mono font-black text-white bg-slate-950 px-2 py-0.5 rounded-lg border border-[#ac8e0f]/50">1.00x</span></div>
+                    <input type="range" id="pvInStretchSlider" min="0.5" max="2.0" value="1.0" step="0.05" class="w-full">
+                    <div class="grid grid-cols-4 gap-1.5">
+                        <button type="button" data-pv-st-preset="0.75" class="py-1 rounded-xl bg-slate-800 hover:bg-[#ac8e0f] text-xs font-extrabold text-white cursor-pointer">0.75x</button>
+                        <button type="button" data-pv-st-preset="1.0" class="py-1 rounded-xl bg-slate-800 hover:bg-[#ac8e0f] text-xs font-extrabold text-white cursor-pointer">1.00x</button>
+                        <button type="button" data-pv-st-preset="1.25" class="py-1 rounded-xl bg-slate-800 hover:bg-[#ac8e0f] text-xs font-extrabold text-white cursor-pointer">1.25x</button>
+                        <button type="button" data-pv-st-preset="1.5" class="py-1 rounded-xl bg-slate-800 hover:bg-[#ac8e0f] text-xs font-extrabold text-white cursor-pointer">1.50x</button>
+                    </div>
+                </div>
+                <!-- Shift -->
+                <div data-pv-inline-panel="shift" class="pv-inline-rt-panel hidden space-y-2">
+                    <div class="flex items-center justify-between"><span class="text-xs font-extrabold text-slate-200">Shift Region Position</span><span id="pvInShiftValLbl" class="text-xs font-mono font-black text-white bg-slate-950 px-2 py-0.5 rounded-lg border border-[#ac8e0f]/50">00:00.0</span></div>
+                    <input type="range" id="pvInShiftSlider" min="0" max="120" value="0" step="0.05" class="w-full">
+                    <div class="grid grid-cols-4 gap-1.5">
+                        <button type="button" data-pv-shift-nudge="-0.5" class="py-1 rounded-xl bg-slate-800 hover:bg-[#ac8e0f] text-xs font-extrabold text-white cursor-pointer">◀ -0.5s</button>
+                        <button type="button" data-pv-shift-nudge="-0.1" class="py-1 rounded-xl bg-slate-800 hover:bg-[#ac8e0f] text-xs font-extrabold text-white cursor-pointer">◀ -0.1s</button>
+                        <button type="button" data-pv-shift-nudge="0.1" class="py-1 rounded-xl bg-slate-800 hover:bg-[#ac8e0f] text-xs font-extrabold text-white cursor-pointer">+0.1s ▶</button>
+                        <button type="button" data-pv-shift-nudge="0.5" class="py-1 rounded-xl bg-slate-800 hover:bg-[#ac8e0f] text-xs font-extrabold text-white cursor-pointer">+0.5s ▶</button>
+                    </div>
+                </div>
+                <!-- Fade & Dip -->
+                <div data-pv-inline-panel="fade" class="pv-inline-rt-panel hidden space-y-2">
+                    <div class="flex items-center justify-between gap-2"><span id="pvInFadeHintLbl" class="text-[10.5px] font-extrabold text-slate-200">Drag Start / End Handles on Waveform</span><span id="pvInFadeRangeLbl" class="text-[10.5px] font-mono font-black text-[#fde047] bg-slate-950 px-2 py-0.5 rounded-lg border border-[#ac8e0f]/50">00:00.0 → 00:01.5</span></div>
+                    <div class="flex items-center justify-center flex-wrap gap-2 pt-0.5">
+                        <button type="button" id="pvInFadeInModeBtn" class="flex flex-col items-center gap-0.5 cursor-pointer group"><span id="pvInFadeInCircle" class="w-10 h-10 rounded-full bg-slate-800 border border-slate-600 flex items-center justify-center"><svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 19 C11 19, 13 5, 20 5"/></svg></span><span class="text-[9.5px] font-extrabold text-slate-200">Fade In</span></button>
+                        <button type="button" id="pvInFadeOutModeBtn" class="flex flex-col items-center gap-0.5 cursor-pointer group"><span id="pvInFadeOutCircle" class="w-10 h-10 rounded-full bg-slate-800 border border-slate-600 flex items-center justify-center"><svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 5 C11 5, 13 19, 20 19"/></svg></span><span class="text-[9.5px] font-extrabold text-slate-200">Fade Out</span></button>
+                        <button type="button" id="pvInFadeDipModeBtn" class="flex flex-col items-center gap-0.5 cursor-pointer group"><span id="pvInFadeDipCircle" class="w-10 h-10 rounded-full bg-slate-800 border border-slate-600 flex items-center justify-center"><svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7 H8 V17 H16 V7 H21"/></svg></span><span class="text-[9.5px] font-extrabold text-slate-200">Dip</span></button>
+                        <button type="button" id="pvInFadeSmoothDipModeBtn" class="flex flex-col items-center gap-0.5 cursor-pointer group"><span id="pvInFadeSmoothDipCircle" class="w-10 h-10 rounded-full bg-slate-800 border border-slate-600 flex items-center justify-center"><svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 7 C7.5 7, 7.5 18, 12 18 C16.5 18, 16.5 7, 21 7"/></svg></span><span class="text-[9.5px] font-extrabold text-slate-200">Smooth Dip</span></button>
+                        <button type="button" id="pvInFadeCancelBtn" class="flex flex-col items-center gap-0.5 cursor-pointer group"><span class="w-10 h-10 rounded-full bg-slate-800 hover:bg-red-600/90 border border-red-500/60 flex items-center justify-center"><svg class="w-5 h-5 text-red-400 group-hover:text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></span><span class="text-[9.5px] font-extrabold text-slate-300">Cancel</span></button>
+                        <button type="button" id="pvInFadeApplyBtn" class="flex flex-col items-center gap-0.5 cursor-pointer group"><span class="pv-rt-gold-btn w-10 h-10 rounded-full flex items-center justify-center"><svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 13 10 18 19 6"/></svg></span><span class="text-[9.5px] font-extrabold text-[#fde047]">Apply</span></button>
+                    </div>
+                </div>
+                <!-- Reverse -->
+                <div data-pv-inline-panel="reverse" class="pv-inline-rt-panel hidden space-y-2 text-center">
+                    <div class="text-xs text-slate-300">Instantly flips this region backwards or restores it forwards.</div>
+                    <button type="button" id="pvInToggleReverseBtn" class="pv-rt-gold-btn w-full py-2 rounded-xl font-black text-xs cursor-pointer">⇄ Reverse Region Now</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Bottom Transport Bar: Restart, Play/Pause, Three-Dots Takes Dashboard, Gold Mic Button, Undo & Redo -->
+    <footer class="w-full pt-3 pb-1 border-t border-slate-800/80 flex items-center justify-between gap-2 sm:gap-4 shrink-0 relative z-40">
+        <!-- Left Playback Controls (Restart + Play/Pause + Three-Dots All Recordings Dashboard) -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button type="button" id="restart-btn" class="btn-gold w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center cursor-pointer disabled:opacity-40" title="Restart (00:00.0)" disabled>
+                <svg class="w-4 h-4 sm:w-5 sm:h-5 text-white fill-current" viewBox="0 0 24 24">
+                    <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" />
+                </svg>
+            </button>
+            <button type="button" id="play-btn" class="btn-gold w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center cursor-pointer disabled:opacity-40" title="Play / Pause Recording" disabled>
+                <svg id="play-pause-svg-icon" class="w-5 h-5 sm:w-7 sm:h-7 text-white fill-current" viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z" />
+                </svg>
+            </button>
+            <!-- Three-Dots / Audio Workstation Multi-Track Studio Button -->
+            <button type="button" id="openTakesDashboardBtn" class="relative btn-gold w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center cursor-pointer" title="Open Pure Voice — Audio Workstation (Multi-Track Studio, Loop, Import Audio &amp; Recording)">
+                <svg class="w-5 h-5 text-white fill-current" viewBox="0 0 24 24">
+                    <circle cx="12" cy="5.5" r="2" />
+                    <circle cx="12" cy="12" r="2" />
+                    <circle cx="12" cy="18.5" r="2" />
+                </svg>
+                <span id="takesDashboardDotBadge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-500 border border-white text-[9px] font-extrabold text-white flex items-center justify-center">0</span>
+            </button>
+        </div>
+
+        <!-- Center Gold Microphone Recording Button (#ac8e0f) with Count-In Overlay -->
+        <div id="micWrapper" class="relative flex items-center justify-center shrink-0">
+            <div id="countInOverlay" class="hidden pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center rounded-full bg-slate-950/90 backdrop-blur-sm border-2 border-[#ac8e0f] shadow-[0_0_24px_rgba(172,142,15,0.65)]">
+                <span class="text-[8px] font-bold uppercase tracking-widest text-[#e5c124]">Count</span>
+                <span id="countInNumber" class="text-xl sm:text-2xl font-extrabold text-white leading-none my-0.5">1</span>
+                <div id="countInDotsRow" class="flex items-center gap-1 mt-0.5">
+                    <span data-beat-dot="1" class="w-1.5 h-1.5 rounded-full bg-slate-600 transition-colors"></span>
+                    <span data-beat-dot="2" class="w-1.5 h-1.5 rounded-full bg-slate-600 transition-colors"></span>
+                    <span data-beat-dot="3" class="w-1.5 h-1.5 rounded-full bg-slate-600 transition-colors"></span>
+                    <span data-beat-dot="4" class="w-1.5 h-1.5 rounded-full bg-slate-600 transition-colors"></span>
+                </div>
+            </div>
+
+            <button id="micButton" type="button" aria-label="Toggle Microphone Recording" title="Tap to Start / Stop Mic Recording" class="relative w-14 h-14 sm:w-16 sm:h-16 rounded-full focus:outline-none cursor-pointer transition-transform duration-200 active:scale-95 flex items-center justify-center" style="background: transparent;">
+                <span class="pulse-ring pulse-ring-1"></span>
+                <span class="pulse-ring pulse-ring-2"></span>
+                <svg viewBox="0 0 400 400" class="w-full h-full overflow-visible" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <radialGradient id="goldSphereGrad" cx="42%" cy="32%" r="65%" fx="38%" fy="28%">
+                            <stop offset="0%" stop-color="#d4b31c" />
+                            <stop offset="45%" stop-color="#ac8e0f" />
+                            <stop offset="85%" stop-color="#876f0a" />
+                            <stop offset="100%" stop-color="#665306" />
+                        </radialGradient>
+                        <linearGradient id="micWhiteGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#ffffff" />
+                            <stop offset="65%" stop-color="#eceef2" />
+                            <stop offset="100%" stop-color="#cfd4dc" />
+                        </linearGradient>
+                    </defs>
+                    <circle cx="200" cy="200" r="176" fill="url(#goldSphereGrad)" stroke="#ffffff" stroke-width="10" />
+                    <g>
+                        <rect x="162" y="88" width="76" height="146" rx="38" fill="url(#micWhiteGrad)" />
+                        <path d="M 142 192 C 142 232, 166 256, 200 256 C 234 256, 258 232, 258 192" stroke="url(#micWhiteGrad)" stroke-width="18" stroke-linecap="round" fill="none" />
+                        <rect x="192" y="254" width="16" height="28" rx="4" fill="url(#micWhiteGrad)" />
+                        <ellipse cx="200" cy="286" rx="38" ry="11" fill="#d5dae2" />
+                        <ellipse cx="200" cy="282" rx="38" ry="10" fill="url(#micWhiteGrad)" />
+                    </g>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Right Controls: Undo & Redo -->
+        <div class="flex items-center gap-2 shrink-0">
+            <button type="button" id="undo-timeline-btn" class="btn-gold w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center cursor-pointer disabled:opacity-40" title="Undo Last Recording / Shift" disabled>
+                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 14L4 9l5-5" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 9h10.5a5.5 5.5 0 015.5 5.5v0a5.5 5.5 0 01-5.5 5.5H11" />
+                </svg>
+            </button>
+            <button type="button" id="redo-timeline-btn" class="btn-gold w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center cursor-pointer disabled:opacity-40" title="Redo Recording / Shift" disabled>
+                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 14l5-5-5-5" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M20 9H9.5A5.5 5.5 0 004 14.5v0A5.5 5.5 0 009.5 20H13" />
+                </svg>
+            </button>
+        </div>
+    </footer>
+
+    <!-- PURE VOICE — AUDIO WORKSTATION MODAL (Replaces Old All Recordings & Multi-Track Takes) -->
+    <div id="takesDashboardModal" class="hidden fixed inset-x-0 top-0 bottom-[74px] z-50 bg-[#060608] flex flex-col border-b border-[#ac8e0f]/80">
+        <!-- Compact Audio Workstation Header -->
+        <div class="w-full px-3 py-2 bg-[#090c14] border-b border-slate-800/80 flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#ac8e0f] shadow-[0_0_8px_#ac8e0f] shrink-0"></span>
+                <h2 class="text-xs sm:text-sm font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-white to-sky-300 truncate">
+                    Pure Voice — Audio Workstation
+                </h2>
+                <span id="dashTotalTakesLbl" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-slate-300 shrink-0">0 Tracks</span>
+            </div>
+            <button type="button" id="closeTakesDashboardBtn" class="px-2.5 py-1 rounded-lg bg-red-600/85 hover:bg-red-500 text-white text-xs font-extrabold cursor-pointer shrink-0">✕ Close</button>
+        </div>
+
+        <!-- Hidden File Input for Audio Loading -->
+        <input type="file" id="audioUploadInput" accept="audio/*" multiple class="hidden">
+
+        <!-- Unified 1:1 Synchronized DAW Workspace -->
+        <div id="dawWorkspace">
+            <!-- Fixed Vertical White Playhead Line (Exact Same X Across Top Ruler and All Tracks) -->
+            <div id="dawGlobalPlayhead"></div>
+
+            <!-- Top Multi-Track Arrangement Section -->
+            <section id="dawArrangement">
+                <!-- Top Minutes & Seconds Timeline Ruler with Movable/Resizable Gold Loop Box -->
+                <div id="dawRulerRow">
+                    <canvas id="dawRulerCanvas"></canvas>
+                    <div id="dawTopLeftControls">
+                        <span id="dawTimecodeBadge">00:00.0</span>
+                        <button type="button" id="dawScaleMenuBtn" aria-haspopup="true" aria-expanded="false" title="Select Timeline Zoom Scale">
+                            <span id="dawScaleLabel">5s</span>
+                            <svg width="11" height="11" class="text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div id="dawHoverTooltip">00:00.00</div>
+                    <button type="button" id="dawLoopToggleBtn" title="Toggle Gold Loop Region (Lock / Unlock)">
+                        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 0114.93-4H15m5-4v4h-4M20 12a8 8 0 01-14.93 4H9m-5 4v-4h4" />
+                        </svg>
+                        <span>Loop</span>
+                    </button>
+                </div>
+
+                <!-- Scrollable Multi-Track Viewport -->
+                <div id="dawTracksViewport">
+                    <canvas id="dawTracksCanvas"></canvas>
+                    <div id="dawTrackHeadersOverlay">
+                        <div id="dawTrackHeadersList"></div>
+                        <div class="p-2.5 pointer-events-auto">
+                            <button type="button" id="addTrackBtn" class="pill-gold w-10 h-10 rounded-full text-xl font-black flex items-center justify-center cursor-pointer active:scale-95" title="Add New Track (Record Voice or Load Audio)">
+                                +
+                            </button>
+                        </div>
+                    </div>
+                    <!-- 4-Piece Brand Assembly Audio Loading Overlay -->
+                    <div id="dawUploadLoader" class="pv-upload-loader" aria-label="Loading Audio">
+                        <div class="pv-brand-stage">
+                            <div class="pv-brand-spin">
+                                <svg class="pv-brand-svg" viewBox="0 0 600 520" xmlns="http://www.w3.org/2000/svg">
+                                    <path class="pv-p-tl" d="M 241 198 L 241 366 Q 195 290, 160 230 C 145 206, 128 214, 112 224 C 85 240, 56 226, 40 198 C 25 170, 32 140, 55 130 C 78 120, 102 142, 126 164 C 155 190, 195 218, 241 198 Z" />
+                                    <path class="pv-p-bl" d="M 252 200 L 341 342 C 300 342, 275 362, 256 402 C 242 432, 234 468, 212 486 C 190 502, 162 492, 154 464 C 146 436, 156 398, 182 384 C 204 374, 224 384, 238 372 C 248 364, 252 350, 252 332 L 252 200 Z" />
+                                    <path class="pv-p-tr" d="M 351 336 L 260 191 C 302 192, 326 172, 344 130 C 356 100, 364 62, 386 44 C 408 26, 434 38, 440 66 C 446 94, 436 132, 412 146 C 392 156, 372 148, 360 158 C 352 166, 351 180, 351 198 L 351 336 Z" />
+                                    <path class="pv-p-br" d="M 361 168 L 361 334 C 402 314, 435 328, 466 356 C 492 380, 514 404, 538 398 C 562 392, 576 364, 562 336 C 548 308, 520 290, 494 302 C 474 312, 460 322, 444 300 Q 405 240, 361 168 Z" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Audio Workstation Timeline Scale Dropdown Menu -->
+    <div id="dawScaleDropdown">
+        <div class="px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Timeline Scale</div>
+        <button type="button" data-zoom="8000" data-label="10ms" class="scale-opt-btn"><span>10ms</span><span class="chk hidden">✓</span></button>
+        <button type="button" data-zoom="1800" data-label="50ms" class="scale-opt-btn"><span>50ms</span><span class="chk hidden">✓</span></button>
+        <button type="button" data-zoom="900" data-label="100ms" class="scale-opt-btn"><span>100ms</span><span class="chk hidden">✓</span></button>
+        <button type="button" data-zoom="240" data-label="500ms" class="scale-opt-btn"><span>500ms</span><span class="chk hidden">✓</span></button>
+        <button type="button" data-zoom="120" data-label="1s" class="scale-opt-btn"><span>1s</span><span class="chk hidden">✓</span></button>
+        <button type="button" data-zoom="28" data-label="5s" class="scale-opt-btn active"><span>5s</span><span class="chk">✓</span></button>
+        <button type="button" data-zoom="8" data-label="30s" class="scale-opt-btn"><span>30s</span><span class="chk hidden">✓</span></button>
+        <button type="button" data-zoom="3" data-label="1m" class="scale-opt-btn"><span>1m</span><span class="chk hidden">✓</span></button>
+    </div>
+
+    <!-- New Track Modal (Record Voice/Audio or Import Audio File) -->
+    <div id="newTrackModal" style="background-color: #0b0e17;" class="hidden fixed inset-0 z-[9999] bg-[#0b0e17] flex flex-col justify-between p-6 sm:p-10">
+        <div class="flex items-center justify-between">
+            <span class="text-lg sm:text-xl font-black text-white">New Track</span>
+            <button type="button" id="closeNewTrackModalBtn" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-red-600 text-white text-lg font-bold cursor-pointer">✕</button>
+        </div>
+        <div class="flex-1 flex flex-col items-center justify-center gap-12">
+            <button type="button" id="newVoiceTrackBtn" class="flex flex-col items-center gap-3 bg-transparent border-0 cursor-pointer active:scale-95 group">
+                <span class="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-[#ac8e0f] flex items-center justify-center shadow-[0_0_28px_rgba(172,142,15,0.45)]">
+                    <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4m-4 0h8" />
+                    </svg>
+                </span>
+                <div class="text-center">
+                    <div class="text-base font-extrabold text-white group-hover:text-[#fde047]">Voice / Audio Track</div>
+                    <div class="text-xs text-slate-400">Create armed track for live microphone recording</div>
+                </div>
+            </button>
+
+            <button type="button" id="importAudioTrackBtn" class="flex flex-col items-center gap-3 bg-transparent border-0 cursor-pointer active:scale-95 group">
+                <span class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-[#ac8e0f] flex items-center justify-center shadow-[0_0_24px_rgba(172,142,15,0.4)]">
+                    <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12l-4 4m4-4l4 4" />
+                    </svg>
+                </span>
+                <div class="text-center">
+                    <div class="text-sm sm:text-base font-extrabold text-white group-hover:text-[#fde047]">Import Audio / Music</div>
+                    <div class="text-xs text-slate-400">Load WAV, MP3, M4A, OGG, or any audio file</div>
+                </div>
+            </button>
+        </div>
+        <div class="h-4"></div>
+    </div>
+
+    <!-- STEP 1 MODAL: FL Studio Options → Audio Settings (Includes CDAFj03ZdHk 48kHz & Latency Options) -->
+    <div id="audioSettingsModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+        <div class="w-full max-w-md max-h-[88dvh] overflow-y-auto bg-[#161922] border border-[#ac8e0f]/80 rounded-2xl p-4 shadow-2xl space-y-3.5 text-left">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                <div>
+                    <h2 class="text-xs font-black uppercase tracking-wider text-[#fde047]">Options → Audio Settings</h2>
+                    <p class="text-[10px] text-slate-400">Audio Driver, ASIO Panel, 48kHz Native Sync &amp; Playback Tracking</p>
+                </div>
+                <button type="button" id="closeAudioSettingsBtn" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-red-600/80 text-white text-xs font-bold cursor-pointer">✕</button>
+            </div>
+
+            <!-- Device -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-1.5">
+                <label class="text-[11px] font-extrabold text-slate-200 block">Device (Audio Driver)</label>
+                <select id="flAudioDriverSelect" class="w-full text-xs bg-slate-950 text-white border border-slate-700 rounded-lg px-2.5 py-2 focus:outline-none focus:border-[#ac8e0f]">
+                    <option value="NS Studio" selected>NS Studio (Recommended)</option>
+                    <option value="ASIO4ALL v2">ASIO4ALL v2</option>
+                    <option value="Audio Interface ASIO">Audio Interface ASIO (Focusrite / UA / Scarlett)</option>
+                    <option value="Primary Sound Driver">Primary Sound Driver</option>
+                </select>
+            </div>
+
+            <!-- Show ASIO Panel -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-extrabold text-[#fde047]">Show ASIO Panel</span>
+                    <button type="button" id="refreshMicDevicesBtn" class="text-[10px] font-bold text-emerald-300 hover:underline cursor-pointer">↻ Refresh Mic List</button>
+                </div>
+
+                <div class="space-y-1">
+                    <label class="text-[10px] font-bold text-slate-400 block">Input (Hardware Microphone)</label>
+                    <select id="flMicDeviceSelect" class="w-full text-xs bg-slate-950 text-white border border-slate-700 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-[#ac8e0f]">
+                        <option value="default">Default System Microphone</option>
+                    </select>
+                </div>
+
+                <div class="space-y-1">
+                    <label class="text-[10px] font-bold text-slate-400 block">Output</label>
+                    <select id="flOutputDeviceSelect" class="w-full text-xs bg-slate-950 text-white border border-slate-700 rounded-lg px-2.5 py-1.5 focus:outline-none">
+                        <option value="default" selected>Default Output (Headphones / Speakers)</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-bold text-slate-400 block">Buffer length</label>
+                        <select id="flBufferLengthSelect" class="w-full text-xs bg-slate-950 text-emerald-300 font-mono border border-slate-700 rounded-lg px-2 py-1.5 focus:outline-none">
+                            <option value="64">64 smp (2ms • Ultra Low)</option>
+                            <option value="128">128 smp (3ms • Low)</option>
+                            <option value="256" selected>256 smp (5ms • Rec)</option>
+                            <option value="512">512 smp (11ms)</option>
+                            <option value="1024">1024 smp (21ms)</option>
+                            <option value="2048">2048 smp (43ms • Mix)</option>
+                        </select>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-bold text-slate-400 block">Sample rate (Hz)</label>
+                        <select id="flSampleRateSelect" class="w-full text-xs bg-slate-950 text-emerald-300 font-mono border border-slate-700 rounded-lg px-2 py-1.5 focus:outline-none">
+                            <option value="48000" selected>48000 Hz (Latency Fix)</option>
+                            <option value="44100">44100 Hz</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Buffer Switch & Playback Tracking (CDAFj03ZdHk) -->
+                <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800 text-[10.5px]">
+                    <label class="flex items-center justify-between bg-slate-950/80 border border-slate-800 rounded-lg px-2 py-1.5 cursor-pointer">
+                        <span class="font-bold text-slate-200">Mix in buffer switch</span>
+                        <input type="checkbox" id="flMixBufferSwitchToggle" class="w-3.5 h-3.5 accent-[#ac8e0f] cursor-pointer">
+                    </label>
+                    <label class="flex items-center justify-between bg-slate-950/80 border border-slate-800 rounded-lg px-2 py-1.5 cursor-pointer">
+                        <span class="font-bold text-slate-200">Triple buffer</span>
+                        <input type="checkbox" id="flTripleBufferToggle" class="w-3.5 h-3.5 accent-[#ac8e0f] cursor-pointer">
+                    </label>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-bold text-slate-400 block">Playback tracking</label>
+                        <select id="flPlaybackTrackingSelect" class="w-full text-xs bg-slate-950 text-[#fde047] font-bold border border-slate-700 rounded-lg px-2 py-1.5 focus:outline-none">
+                            <option value="Driver" selected>Driver</option>
+                            <option value="Hybrid">Hybrid</option>
+                            <option value="Mixer">Mixer</option>
+                        </select>
+                    </div>
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-[10px]">
+                            <span class="font-bold text-slate-400">Offset</span>
+                            <span id="flPlaybackOffsetLbl" class="font-mono font-bold text-white">0%</span>
+                        </div>
+                        <input type="range" id="flPlaybackOffsetSlider" min="-200" max="200" value="0" step="5">
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between text-[10px] font-mono text-emerald-300 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5">
+                <span id="flAudioStatusLbl">● Status: NS Studio • 256 smp (5ms) • 48000 Hz • Driver</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- STEP 2 & BONUS TIPS MODAL: FL Studio Recording Setup + Zero-Echo / Zero-Shake Live Speaker Monitor -->
+    <div id="recSetupModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+        <div class="w-full max-w-md max-h-[88dvh] overflow-y-auto bg-[#161922] border border-[#ac8e0f]/80 rounded-2xl p-4 shadow-2xl space-y-3 text-left">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                <div>
+                    <h2 class="text-xs font-black uppercase tracking-wider text-[#fde047]">Recording Setup &amp; Live Speaker Monitor</h2>
+                    <p class="text-[10px] text-slate-400">Track Mode → Audio Track • Input • Zero-Echo / Zero-Shake Speaker Engine</p>
+                </div>
+                <button type="button" id="closeRecSetupBtn" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-red-600/80 text-white text-xs font-bold cursor-pointer">✕</button>
+            </div>
+
+            <!-- Track Mode → Audio Track & Audio Input Source -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-2">
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-bold text-slate-400 block">Track Mode → Audio Track</label>
+                        <select id="flAudioTrackSelect" class="w-full text-xs bg-slate-950 text-white border border-slate-700 rounded-lg px-2 py-1.5 focus:outline-none">
+                            <option value="Insert 1" selected>Insert 1 (Vocal)</option>
+                            <option value="Insert 2">Insert 2</option>
+                            <option value="Insert 3">Insert 3</option>
+                            <option value="Insert 4">Insert 4</option>
+                        </select>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-bold text-slate-400 block">Audio Input Source</label>
+                        <select id="flInputSourceSelect" class="w-full text-xs bg-slate-950 text-[#fde047] font-bold border border-slate-700 rounded-lg px-2 py-1.5 focus:outline-none">
+                            <option value="(none)">(none)</option>
+                            <option value="In 1 (Mono)" selected>In 1 (Mono)</option>
+                            <option value="In 2 (Mono)">In 2 (Mono)</option>
+                            <option value="In 1 - In 2 (Stereo)">In 1 - In 2 (Stereo)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Audio Recording Location & Monitor External Input -->
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-bold text-slate-400 block">Audio Recording Location</label>
+                        <select id="flRecLocationSelect" class="w-full text-xs bg-slate-950 text-emerald-300 font-semibold border border-slate-700 rounded-lg px-2 py-1.5 focus:outline-none">
+                            <option value="External input only" selected>External input only (Full Voice • No Dip)</option>
+                            <option value="External vocal only (No internal audio)">External vocal only (Echo Cancel)</option>
+                            <option value="External and mixer input">External and mixer input</option>
+                            <option value="Post effects">Post effects (Bake Chain)</option>
+                            <option value="Post EQ">Post EQ</option>
+                            <option value="Post level and panning">Post level and panning</option>
+                        </select>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-bold text-slate-400 block">Monitor External Input</label>
+                        <select id="flMonitorModeSelect" class="w-full text-xs bg-slate-950 text-white border border-slate-700 rounded-lg px-2 py-1.5 focus:outline-none">
+                            <option value="Off" selected>Off (No Speaker Output)</option>
+                            <option value="When armed">When armed (Live Speaker / Headphones)</option>
+                            <option value="On">On (Always Live Speaker + FX)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Monitor Output Mode (Zero-Echo Phone Speaker vs Full Raw Headphones) -->
+                <div class="space-y-1 pt-1 border-t border-slate-800">
+                    <label class="text-[10px] font-bold text-slate-400 block">Live Speaker Output Mode (Anti-Echo • Zero-Shake)</label>
+                    <select id="flMonitorOutputModeSelect" class="w-full text-xs bg-slate-950 text-emerald-300 font-bold border border-slate-700 rounded-lg px-2 py-1.5 focus:outline-none">
+                        <option value="speaker" selected>Phone Speaker (Zero-Echo Safe • No Shaking)</option>
+                        <option value="headphones">Headphones / Earphones (Full Raw Studio + Reverb/Delay)</option>
+                    </select>
+                </div>
+
+                <!-- FL Studio 25 From-Scratch Project Tempo & Song Key -->
+                <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-800">
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-bold text-slate-400 block">Project Tempo (BPM)</label>
+                        <input type="number" id="flProjectBpmInput" min="60" max="200" value="96" class="w-full text-xs font-mono font-bold bg-slate-950 text-[#fde047] border border-slate-700 rounded-lg px-2 py-1.5 focus:outline-none focus:border-[#ac8e0f]">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-bold text-slate-400 block">Song Key (Auto-Sync Pitcher)</label>
+                        <select id="flSongKeySelect" class="w-full text-xs bg-slate-950 text-[#fde047] font-bold border border-slate-700 rounded-lg px-2 py-1.5 focus:outline-none">
+                            <option value="C" selected>C Major / Minor</option><option value="C#">C# / Db</option><option value="D">D</option>
+                            <option value="Eb">Eb / D#</option><option value="E">E</option><option value="F">F</option>
+                            <option value="F#">F# / Gb</option><option value="G">G</option><option value="Ab">Ab / G#</option>
+                            <option value="A">A</option><option value="Bb">Bb / A#</option><option value="B">B</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Live Speaker Monitor Volume + Direct FX Status -->
+                <div class="space-y-1 pt-1 border-t border-slate-800">
+                    <div class="flex items-center justify-between text-[10px]">
+                        <span class="font-bold text-emerald-300">🔊 Live Speaker Monitor Volume</span>
+                        <span id="flMonitorVolLbl" class="font-mono font-bold text-white">100%</span>
+                    </div>
+                    <input type="range" id="flMonitorVolSlider" min="0" max="150" value="100" step="5">
+                    <div id="flLiveMonitorStatusLbl" class="text-[9.5px] font-mono text-slate-400">
+                        Speaker Monitor: OFF — Permanently muted (0% speaker output)
+                    </div>
+                </div>
+
+                <!-- Sounds: Record Both, Record Device Sound & Record Microphone Sound (Inside / Outside Recording Controls) -->
+                <div class="pt-2 border-t border-slate-800 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-black uppercase tracking-wider text-[#fde047]">Sounds (Inside / Outside Recording)</span>
+                        <span id="flRecSoundsModeLbl" class="text-[9.5px] font-mono font-bold text-emerald-300">Outside Mic Only</span>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 bg-slate-950/90 border border-[#ac8e0f]/50 rounded-lg px-2.5 py-2">
+                        <div class="min-w-0">
+                            <div class="text-[11px] font-bold text-[#fde047]">Record Both (Inside + Outside)</div>
+                            <div class="text-[9.5px] text-slate-400 leading-tight">Records inside app/device sound and outside microphone voice together.</div>
+                        </div>
+                        <label class="inline-flex items-center cursor-pointer shrink-0">
+                            <input type="checkbox" id="flRecordBothSoundToggle" class="sr-only peer">
+                            <div class="relative w-9 h-5 bg-slate-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#ac8e0f]"></div>
+                        </label>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 bg-slate-950/80 border border-slate-800 rounded-lg px-2.5 py-2">
+                        <div class="min-w-0">
+                            <div class="text-[11px] font-bold text-slate-100">Record Device Sound</div>
+                            <div class="text-[9.5px] text-slate-400 leading-tight">Records inside app/device sound only (turns outside mic OFF).</div>
+                        </div>
+                        <label class="inline-flex items-center cursor-pointer shrink-0">
+                            <input type="checkbox" id="flRecordDeviceSoundToggle" class="sr-only peer">
+                            <div class="relative w-9 h-5 bg-slate-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
+                        </label>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 bg-slate-950/80 border border-slate-800 rounded-lg px-2.5 py-2">
+                        <div class="min-w-0">
+                            <div class="text-[11px] font-bold text-slate-100">Record Microphone Sound</div>
+                            <div class="text-[9.5px] text-slate-400 leading-tight">Records outside microphone voice only (turns inside device sound OFF).</div>
+                        </div>
+                        <label class="inline-flex items-center cursor-pointer shrink-0">
+                            <input type="checkbox" id="flRecordMicSoundToggle" checked class="sr-only peer">
+                            <div class="relative w-9 h-5 bg-slate-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Arm Disk Recording Toggle -->
+                <div class="flex items-center justify-between pt-1 border-t border-slate-800">
+                    <span class="text-[11px] font-bold text-slate-200">● Arm Disk Recording</span>
+                    <label class="inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="flArmDiskToggle" checked class="sr-only peer">
+                        <div class="relative w-9 h-5 bg-slate-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-red-500"></div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Live Mic Peak Meter & Input Gain -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-1.5">
+                <div class="flex items-center justify-between text-[11px]">
+                    <span class="font-extrabold text-slate-200">Live Input Peak Meter (Target: -12 dB)</span>
+                    <span id="flPeakMeterDbLbl" class="font-mono font-bold text-emerald-300">-∞ dB</span>
+                </div>
+                <div class="w-full h-3 bg-slate-950 rounded-full overflow-hidden border border-slate-700 relative">
+                    <div id="flPeakMeterBar" class="h-full w-0 bg-gradient-to-r from-emerald-500 via-amber-400 to-red-500 transition-all duration-75"></div>
+                    <div class="absolute top-0 bottom-0 left-[75%] w-[2px] bg-white/80" title="-12 dB Sweet Spot"></div>
+                </div>
+                <div class="flex items-center justify-between text-[10px] text-slate-400 pt-1">
+                    <span>Mic Input Pre-Gain</span>
+                    <span id="flInputGainLbl" class="font-mono font-bold text-white">100%</span>
+                </div>
+                <input type="range" id="flInputGainSlider" min="40" max="180" value="100" step="5">
+            </div>
+
+            <!-- Track Record -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-2">
+                <div class="text-[10px] font-black uppercase tracking-wider text-[#fde047]">Track Record</div>
+
+                <div class="flex items-center justify-between text-xs">
+                    <span class="font-bold text-slate-200">Take Overlap Mode</span>
+                    <select id="flOverlapModeSelect" class="text-[11px] bg-slate-950 text-white border border-slate-700 rounded-lg px-2 py-1 focus:outline-none">
+                        <option value="overwrite" selected>Punch-In Overwrite</option>
+                        <option value="keep">Keep Both Takes (Blend)</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center justify-between text-xs">
+                    <span class="font-bold text-slate-200">Declicking Mode</span>
+                    <select id="flDeclickModeSelect" class="text-[11px] bg-slate-950 text-white border border-slate-700 rounded-lg px-2 py-1 focus:outline-none">
+                        <option value="Generic (bleeding)" selected>Generic (bleeding • 12ms)</option>
+                        <option value="Smooth (bleeding)">Smooth (bleeding • 35ms)</option>
+                        <option value="Transient (no bleeding)">Transient (no bleeding • 2ms)</option>
+                        <option value="Out only">Out only</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button type="button" id="flNormalizeTakeBtn" class="py-1.5 px-2.5 rounded-lg bg-[#ac8e0f] hover:brightness-110 text-white text-[11px] font-extrabold border border-white/50 cursor-pointer">
+                        ⇳ Normalize Take
+                    </button>
+                    <button type="button" id="flExportWavBtn" class="py-1.5 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-[11px] font-extrabold border border-slate-600 cursor-pointer">
+                        💾 Export WAV
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- STEP 4 MODAL: FL Studio Creating a Vocal Chain (Mixer Insert Slots 1–5, Independent SVG Generators) -->
+    <div id="vocalChainModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+        <div class="w-full max-w-md max-h-[88dvh] overflow-y-auto bg-[#161922] border border-[#ac8e0f]/80 rounded-2xl p-4 shadow-2xl space-y-3 text-left">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                <div>
+                    <h2 class="text-xs font-black uppercase tracking-wider text-[#fde047]">Creating a Vocal Chain (Mixer Slots 1–5)</h2>
+                    <p class="text-[10px] text-slate-400">Live Speaker &amp; Playback DSP</p>
+                </div>
+                <button type="button" id="closeVocalChainBtn" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-red-600/80 text-white text-xs font-bold cursor-pointer">✕</button>
+            </div>
+
+            <!-- Quick Preset Actions -->
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="flLoadBeginnerChainBtn" class="py-1.5 px-2.5 rounded-lg bg-[#ac8e0f] hover:brightness-110 text-white text-[11px] font-extrabold border border-white/60 cursor-pointer">
+                    ⚡ Enable Beginner Chain
+                </button>
+                <button type="button" id="flBypassChainBtn" class="py-1.5 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold border border-slate-600 cursor-pointer">
+                    ↺ Bypass All Slots
+                </button>
+            </div>
+
+            <!-- FL Studio 25 From-Scratch Vocal Chain Presets (cGZWuuLnzLo) -->
+            <div class="bg-slate-900/90 border border-[#ac8e0f]/50 rounded-xl p-2.5 space-y-1.5">
+                <div class="text-[10px] font-black uppercase tracking-wider text-[#fde047]">FL 25 Vocal Chain Presets (Hear Live on Speaker)</div>
+                <div class="grid grid-cols-2 gap-1.5">
+                    <button type="button" data-fl25-preset="trap" class="py-1 px-2 rounded-lg bg-slate-800 hover:bg-[#ac8e0f] text-white text-[10px] font-bold border border-slate-700 cursor-pointer">🔥 Modern Rap / Trap</button>
+                    <button type="button" data-fl25-preset="rnb" class="py-1 px-2 rounded-lg bg-slate-800 hover:bg-[#ac8e0f] text-white text-[10px] font-bold border border-slate-700 cursor-pointer">🌙 Melodic R&amp;B</button>
+                    <button type="button" data-fl25-preset="pop" class="py-1 px-2 rounded-lg bg-slate-800 hover:bg-[#ac8e0f] text-white text-[10px] font-bold border border-slate-700 cursor-pointer">✨ Pop / Bright Lead</button>
+                    <button type="button" data-fl25-preset="warm" class="py-1 px-2 rounded-lg bg-slate-800 hover:bg-[#ac8e0f] text-white text-[10px] font-bold border border-slate-700 cursor-pointer">🎙 Warm Raw Vocal</button>
+                </div>
+            </div>
+
+            <!-- Slot 1: Pitcher (Independent SVG Generator) -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-sky-300">Slot 1 • Pitcher (Auto-Tune)</span>
+                    <input type="checkbox" id="vcPitcherToggle" class="w-4 h-4 accent-[#ac8e0f] cursor-pointer">
+                </div>
+                <div class="bg-[#070a12] border border-slate-800 rounded-lg px-2 py-1">
+                    <svg viewBox="0 0 320 44" class="w-full h-11 overflow-visible">
+                        <line x1="0" y1="22" x2="320" y2="22" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3" />
+                        <path id="svgGenPitcherArea" d="M 0 22 L 320 22 L 320 44 L 0 44 Z" fill="#38bdf8" fill-opacity="0.14" />
+                        <path id="svgGenPitcherPath" d="M 0 22 L 320 22" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" />
+                        <circle id="svgGenPitcherNode" cx="160" cy="22" r="3.5" fill="#ffffff" stroke="#38bdf8" stroke-width="2" />
+                    </svg>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5 text-[10px]">
+                    <select id="vcPitcherKey" class="bg-slate-950 text-white border border-slate-700 rounded px-1.5 py-1">
+                        <option value="C" selected>Key: C</option><option value="C#">Key: C#</option><option value="D">Key: D</option>
+                        <option value="Eb">Key: Eb</option><option value="E">Key: E</option><option value="F">Key: F</option>
+                        <option value="F#">Key: F#</option><option value="G">Key: G</option><option value="Ab">Key: Ab</option>
+                        <option value="A">Key: A</option><option value="Bb">Key: Bb</option><option value="B">Key: B</option>
+                    </select>
+                    <select id="vcPitcherScale" class="bg-slate-950 text-white border border-slate-700 rounded px-1.5 py-1">
+                        <option value="Major" selected>Major</option>
+                        <option value="Minor">Minor</option>
+                        <option value="Chromatic">Chromatic</option>
+                    </select>
+                    <select id="vcPitcherSpeed" class="bg-slate-950 text-[#fde047] border border-slate-700 rounded px-1.5 py-1">
+                        <option value="Fast" selected>Speed: Fast</option>
+                        <option value="Medium">Speed: Med</option>
+                        <option value="Slow">Speed: Slow</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Slot 2: Fruity Parametric EQ 2 (Independent SVG Generator) -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-emerald-300">Slot 2 • Fruity Parametric EQ 2</span>
+                    <input type="checkbox" id="vcEqToggle" class="w-4 h-4 accent-[#ac8e0f] cursor-pointer">
+                </div>
+                <div class="bg-[#070a12] border border-slate-800 rounded-lg px-2 py-1">
+                    <svg viewBox="0 0 320 44" class="w-full h-11 overflow-visible">
+                        <line x1="0" y1="22" x2="320" y2="22" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3" />
+                        <path id="svgGenEqArea" d="M 0 22 L 320 22 L 320 44 L 0 44 Z" fill="#34d399" fill-opacity="0.14" />
+                        <path id="svgGenEqPath" d="M 0 22 L 320 22" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" />
+                        <circle id="svgGenEqNode1" cx="45" cy="22" r="3.2" fill="#ffffff" stroke="#34d399" stroke-width="1.8" />
+                        <circle id="svgGenEqNode2" cx="135" cy="28" r="3.2" fill="#ffffff" stroke="#34d399" stroke-width="1.8" />
+                        <circle id="svgGenEqNode3" cx="275" cy="14" r="3.2" fill="#ffffff" stroke="#34d399" stroke-width="1.8" />
+                    </svg>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-[10px]">
+                    <div>
+                        <div class="flex justify-between"><span>Low Cut</span><span id="vcEqHpLbl" class="font-mono text-[#fde047]">100Hz</span></div>
+                        <input type="range" id="vcEqHpSlider" min="50" max="180" value="100" step="5">
+                    </div>
+                    <div>
+                        <div class="flex justify-between"><span>Mud Cut</span><span id="vcEqMudLbl" class="font-mono text-[#fde047]">-4dB</span></div>
+                        <input type="range" id="vcEqMudSlider" min="-12" max="0" value="-4" step="0.5">
+                    </div>
+                    <div>
+                        <div class="flex justify-between"><span>High Air</span><span id="vcEqAirLbl" class="font-mono text-[#fde047]">+4dB</span></div>
+                        <input type="range" id="vcEqAirSlider" min="0" max="8" value="4" step="0.5">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slot 3: Fruity Compressor (Independent SVG Generator) -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-amber-300">Slot 3 • Fruity Compressor</span>
+                    <input type="checkbox" id="vcCompToggle" class="w-4 h-4 accent-[#ac8e0f] cursor-pointer">
+                </div>
+                <div class="bg-[#070a12] border border-slate-800 rounded-lg px-2 py-1">
+                    <svg viewBox="0 0 320 44" class="w-full h-11 overflow-visible">
+                        <line x1="0" y1="40" x2="320" y2="4" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3" />
+                        <path id="svgGenCompArea" d="M 0 40 L 160 22 L 320 14 L 320 44 L 0 44 Z" fill="#fbbf24" fill-opacity="0.14" />
+                        <path id="svgGenCompPath" d="M 0 40 L 160 22 L 320 14" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" />
+                        <circle id="svgGenCompNode" cx="160" cy="22" r="3.5" fill="#ffffff" stroke="#fbbf24" stroke-width="2" />
+                    </svg>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-[10px]">
+                    <div>
+                        <div class="flex justify-between"><span>Thresh</span><span id="vcCompThreshLbl" class="font-mono text-[#fde047]">-18dB</span></div>
+                        <input type="range" id="vcCompThreshSlider" min="-35" max="0" value="-18" step="1">
+                    </div>
+                    <div>
+                        <div class="flex justify-between"><span>Ratio</span><span id="vcCompRatioLbl" class="font-mono text-[#fde047]">4.0:1</span></div>
+                        <input type="range" id="vcCompRatioSlider" min="1" max="10" value="4" step="0.5">
+                    </div>
+                    <div>
+                        <div class="flex justify-between"><span>Gain</span><span id="vcCompGainLbl" class="font-mono text-[#fde047]">+3dB</span></div>
+                        <input type="range" id="vcCompGainSlider" min="0" max="10" value="3" step="0.5">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slot 4: Fruity Reeverb 2 (Independent SVG Generator) -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-fuchsia-300">Slot 4 • Fruity Reeverb 2</span>
+                    <input type="checkbox" id="vcRevToggle" class="w-4 h-4 accent-[#ac8e0f] cursor-pointer">
+                </div>
+                <div class="bg-[#070a12] border border-slate-800 rounded-lg px-2 py-1">
+                    <svg viewBox="0 0 320 44" class="w-full h-11 overflow-visible">
+                        <path id="svgGenRevArea" d="M 10 38 Q 90 10, 310 38 Z" fill="#e879f9" fill-opacity="0.18" />
+                        <path id="svgGenRevPath" d="M 10 38 Q 90 10, 310 38" fill="none" stroke="#e879f9" stroke-width="2.2" stroke-linecap="round" />
+                        <circle id="svgGenRevNode" cx="90" cy="20" r="3.5" fill="#ffffff" stroke="#e879f9" stroke-width="2" />
+                    </svg>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-[10px]">
+                    <div>
+                        <div class="flex justify-between"><span>Wet Level</span><span id="vcRevWetLbl" class="font-mono text-[#fde047]">22%</span></div>
+                        <input type="range" id="vcRevWetSlider" min="0" max="60" value="22" step="2">
+                    </div>
+                    <div>
+                        <div class="flex justify-between"><span>High Cut</span><span id="vcRevToneLbl" class="font-mono text-[#fde047]">4200Hz</span></div>
+                        <input type="range" id="vcRevToneSlider" min="1800" max="9000" value="4200" step="200">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slot 5: Fruity Delay 3 (Independent SVG Generator) -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-cyan-300">Slot 5 • Fruity Delay 3</span>
+                    <input type="checkbox" id="vcDlyToggle" class="w-4 h-4 accent-[#ac8e0f] cursor-pointer">
+                </div>
+                <div class="bg-[#070a12] border border-slate-800 rounded-lg px-2 py-1">
+                    <svg viewBox="0 0 320 44" class="w-full h-11 overflow-visible">
+                        <line x1="0" y1="40" x2="320" y2="40" stroke="#1e293b" stroke-width="1" />
+                        <g id="svgGenDlyTaps"></g>
+                    </svg>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-[10px]">
+                    <div>
+                        <div class="flex justify-between"><span>Wet</span><span id="vcDlyWetLbl" class="font-mono text-[#fde047]">16%</span></div>
+                        <input type="range" id="vcDlyWetSlider" min="0" max="50" value="16" step="2">
+                    </div>
+                    <div>
+                        <div class="flex justify-between"><span>Time</span><span id="vcDlyTimeLbl" class="font-mono text-[#fde047]">310ms</span></div>
+                        <input type="range" id="vcDlyTimeSlider" min="100" max="650" value="310" step="10">
+                    </div>
+                    <div>
+                        <div class="flex justify-between"><span>Feed</span><span id="vcDlyFeedLbl" class="font-mono text-[#fde047]">28%</span></div>
+                        <input type="range" id="vcDlyFeedSlider" min="0" max="65" value="28" step="2">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- UNIFIED SINGLE-SETTING MODAL: FL Studio Fruity Limiter (Compressing Loud & Quiet Vocals — ygbhvuQu3F0) -->
+    <div id="fruityLimiterModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+        <div class="w-full max-w-md max-h-[90dvh] overflow-y-auto bg-[#161922] border border-[#ac8e0f]/90 rounded-2xl p-4 shadow-2xl space-y-3 text-left">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                <div>
+                    <h2 class="text-xs font-black uppercase tracking-wider text-[#fde047]">Fruity Limiter • Loud &amp; Quiet Vocals</h2>
+                    <p class="text-[10px] text-slate-400">One Unified Setting Controlling COMP + LIMIT Together</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <label class="inline-flex items-center cursor-pointer gap-1.5" title="Enable / Bypass Fruity Limiter">
+                        <input type="checkbox" id="flLimMasterToggle" class="sr-only peer">
+                        <div class="relative w-9 h-5 bg-slate-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#ac8e0f]"></div>
+                    </label>
+                    <button type="button" id="closeFruityLimiterBtn" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-red-600/80 text-white text-xs font-bold cursor-pointer">✕</button>
+                </div>
+            </div>
+
+            <!-- Live Fruity Limiter Transfer & Threshold / Ceiling Visualizer -->
+            <div class="bg-[#090c14] border border-slate-800 rounded-xl p-2 space-y-1">
+                <div class="flex items-center justify-between text-[10px] font-mono">
+                    <span class="text-[#fde047] font-bold">COMP + LIMIT UNIFIED</span>
+                    <span id="flLimGrReadout" class="text-emerald-300 font-bold">GR: 0.0 dB</span>
+                </div>
+                <canvas id="flLimGraphCanvas" class="w-full h-24 rounded-lg block bg-[#0b0e17]"></canvas>
+            </div>
+
+            <!-- ONE ALL-IN-ONE MASTER SETTING CONTROL -->
+            <div class="bg-slate-900/95 border border-[#ac8e0f]/60 rounded-xl p-3 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-black text-white">⚡ All-In-One Vocal Compression Control</span>
+                    <span id="flLimMasterAmountLbl" class="text-xs font-mono font-extrabold text-[#fde047]">0%</span>
+                </div>
+                <input type="range" id="flLimMasterAmountSlider" min="0" max="100" value="0" step="1">
+                <p class="text-[10px] text-slate-400">One control adjusts THRES, RATIO, KNEE, GAIN, CEIL, SAT, ATT &amp; REL together so loud peaks tame smoothly and quiet vocals rise evenly.</p>
+            </div>
+
+            <!-- THE TWO LINKED ADJUSTMENTS INSIDE ONE SETTING -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-3">
+                <div class="text-[10px] font-black uppercase tracking-wider text-slate-400">2 Linked Adjustments (Inside This One Setting)</div>
+
+                <div class="space-y-1">
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span class="font-extrabold text-amber-300">1. Loud Vocals (Tame Peaks • COMP)</span>
+                        <span id="flLimLoudLbl" class="font-mono font-bold text-white">0%</span>
+                    </div>
+                    <input type="range" id="flLimLoudSlider" min="0" max="100" value="0" step="1">
+                    <div class="flex items-center justify-between text-[9.5px] font-mono text-slate-400 pt-0.5">
+                        <span id="flLimThresReadout">THRES: 0.0 dB</span>
+                        <span id="flLimRatioReadout">RATIO: 1.0:1</span>
+                        <span id="flLimKneeReadout">KNEE: 0%</span>
+                    </div>
+                </div>
+
+                <div class="space-y-1 pt-2 border-t border-slate-800">
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span class="font-extrabold text-emerald-300">2. Quiet Vocals (Lift Level • LIMIT)</span>
+                        <span id="flLimQuietLbl" class="font-mono font-bold text-white">0%</span>
+                    </div>
+                    <input type="range" id="flLimQuietSlider" min="0" max="100" value="0" step="1">
+                    <div class="flex items-center justify-between text-[9.5px] font-mono text-slate-400 pt-0.5">
+                        <span id="flLimGainReadout">GAIN: +0.0 dB</span>
+                        <span id="flLimCeilReadout">CEIL: -0.3 dB</span>
+                        <span id="flLimSatReadout">SAT: 0%</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-[9.5px] font-mono text-sky-300 bg-slate-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5">
+                    <span id="flLimAttReadout">ATT: 5.0 ms</span>
+                    <span id="flLimRelReadout">REL: 120 ms</span>
+                    <span id="flLimAheadReadout">AHEAD: 2.0 ms</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <button type="button" id="flLimResetBtn" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-extrabold border border-slate-600 cursor-pointer">
+                    ↺ Reset
+                </button>
+                <button type="button" id="flLimApplyTakeBtn" class="py-2 px-3 rounded-xl bg-[#ac8e0f] hover:brightness-110 text-white text-xs font-extrabold border border-white/60 cursor-pointer">
+                    ✔ Apply to Soundwave
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LATENCY FIX MODAL: FL Studio Latency Fix (CDAFj03ZdHk — 48kHz, Playback Tracking, PDC & Input Delay) -->
+    <div id="latencyFixModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+        <div class="w-full max-w-md max-h-[90dvh] overflow-y-auto bg-[#161922] border border-[#ac8e0f]/90 rounded-2xl p-4 shadow-2xl space-y-3 text-left">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                <div>
+                    <h2 class="text-xs font-black uppercase tracking-wider text-[#fde047]">FL Studio Latency Fix (CDAFj03ZdHk)</h2>
+                    <p class="text-[10px] text-slate-400">48kHz Sync • Disk Recording Latency Comp • Automatic PDC • Input Delay</p>
+                </div>
+                <button type="button" id="closeLatencyFixBtn" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-red-600/80 text-white text-xs font-bold cursor-pointer">✕</button>
+            </div>
+
+            <!-- Independent Live SVG Alignment Generator -->
+            <div class="bg-[#070a12] border border-slate-800 rounded-xl p-2 space-y-1">
+                <div class="flex items-center justify-between text-[10px] font-mono">
+                    <span class="text-[#fde047] font-bold">SVG LATENCY ALIGNMENT GENERATOR</span>
+                    <span id="latTotalReadout" class="text-emerald-300 font-bold">Total Comp: 0.0 ms</span>
+                </div>
+                <svg viewBox="0 0 320 56" class="w-full h-14 overflow-visible">
+                    <line x1="160" y1="4" x2="160" y2="52" stroke="#34d399" stroke-width="1.5" stroke-dasharray="3 3" />
+                    <text x="164" y="13" fill="#34d399" font-size="8" font-family="monospace">ON-BEAT GRID</text>
+                    <path id="svgLatWaveOrig" d="M 100 32 Q 120 12, 140 32 T 180 32 T 220 32" fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="2 2" />
+                    <path id="svgLatWaveAligned" d="M 100 32 Q 120 12, 140 32 T 180 32 T 220 32" fill="none" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round" />
+                    <circle id="svgLatNode" cx="160" cy="32" r="4" fill="#ffffff" stroke="#f59e0b" stroke-width="2" />
+                </svg>
+                <div id="latHwReadout" class="text-[9.5px] font-mono text-slate-400 text-right">
+                    Hardware Rate: 48000 Hz • Anti-Echo Sync Active
+                </div>
+            </div>
+
+            <!-- 1. Mixer Menu → Disk Recording & Plugin Delay Compensation -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-2">
+                <div class="text-[10px] font-black uppercase tracking-wider text-slate-400">1. Mixer Menu → Disk Recording &amp; PDC</div>
+                <label class="flex items-center justify-between text-xs cursor-pointer">
+                    <span class="font-bold text-slate-200">Disk recording → Latency compensation</span>
+                    <input type="checkbox" id="latDiskCompToggle" checked class="w-4 h-4 accent-[#ac8e0f] cursor-pointer">
+                </label>
+                <label class="flex items-center justify-between text-xs cursor-pointer pt-1 border-t border-slate-800">
+                    <span class="font-bold text-slate-200">Plugin delay compensation → Automatic</span>
+                    <input type="checkbox" id="latAutoPdcToggle" checked class="w-4 h-4 accent-[#ac8e0f] cursor-pointer">
+                </label>
+                <label class="flex items-center justify-between text-xs cursor-pointer pt-1 border-t border-slate-800">
+                    <span class="font-bold text-slate-200">Plugin delay compensation → Compensate automations</span>
+                    <input type="checkbox" id="latCompAutoToggle" checked class="w-4 h-4 accent-[#ac8e0f] cursor-pointer">
+                </label>
+                <div class="flex items-center justify-between pt-1 border-t border-slate-800 text-xs">
+                    <span class="font-bold text-emerald-300">Project Sample Rate (CDAFj03ZdHk Fix)</span>
+                    <button type="button" id="latSwitch48kBtn" class="px-2 py-0.5 rounded bg-emerald-900/80 hover:bg-emerald-700 text-emerald-200 text-[10px] font-mono font-bold border border-emerald-500/40 cursor-pointer">
+                        48000 Hz ✓
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. Input Delay Compensation (Clock Icon) -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-black uppercase tracking-wider text-slate-400">2. Input Delay Compensation (Clock Icon)</span>
+                    <select id="latUnitSelect" class="text-[10px] bg-slate-950 text-[#fde047] font-bold border border-slate-700 rounded px-1.5 py-0.5 focus:outline-none">
+                        <option value="ms" selected>Set in ms</option>
+                        <option value="samples">Set in samples</option>
+                        <option value="beats">Set in beats</option>
+                    </select>
+                </div>
+
+                <label class="flex items-center justify-between text-xs cursor-pointer">
+                    <span class="font-bold text-slate-200">Adjust position of recorded audio</span>
+                    <input type="checkbox" id="latAdjustPosToggle" checked class="w-4 h-4 accent-[#ac8e0f] cursor-pointer">
+                </label>
+
+                <div class="space-y-1 pt-1">
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span class="font-bold text-amber-300">Manual Input Delay Offset</span>
+                        <span id="latManualValLbl" class="font-mono font-bold text-white">0.0 ms</span>
+                    </div>
+                    <input type="range" id="latManualSlider" min="-200" max="200" value="0" step="1">
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button type="button" id="latResetManualBtn" class="py-1.5 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-extrabold border border-slate-600 cursor-pointer">
+                        ↺ Reset manual latency
+                    </button>
+                    <button type="button" id="latAlignTakeBtn" class="py-1.5 px-2.5 rounded-lg bg-[#ac8e0f] hover:brightness-110 text-white text-[11px] font-extrabold border border-white/60 cursor-pointer">
+                        ⚡ Align Selected Take
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- OBS PRO MIC FILTERS MODAL (7H1r1fC_HMY — Cpaws Music: Noise Suppression, Noise Gate, ReaEQ, Compressor, Gain, Limiter + Live SVG Generators) -->
+    <div id="obsMicModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+        <div class="w-full max-w-md max-h-[90dvh] overflow-y-auto bg-[#161922] border border-[#ac8e0f]/90 rounded-2xl p-4 shadow-2xl space-y-3 text-left">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                <div>
+                    <h2 class="text-xs font-black uppercase tracking-wider text-[#fde047]">OBS Pro Mic Filters (7H1r1fC_HMY)</h2>
+                    <p class="text-[10px] text-slate-400">Noise Suppression → Noise Gate → ReaEQ → Compressor → Gain → Limiter</p>
+                </div>
+                <button type="button" id="closeObsMicBtn" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-red-600/80 text-white text-xs font-bold cursor-pointer">✕</button>
+            </div>
+
+            <!-- Live OBS Color-Zone Audio Mixer Meter (Green / Yellow Sweet Spot / Red Clipping) -->
+            <div class="bg-[#090c14] border border-slate-800 rounded-xl p-2.5 space-y-1.5">
+                <div class="flex items-center justify-between text-[10px] font-mono">
+                    <span class="font-bold text-slate-300">OBS MIXER METER • AIM FOR YELLOW (-20 to -9 dB)</span>
+                    <span id="obsMeterDbLbl" class="font-bold text-emerald-300">-∞ dB</span>
+                </div>
+                <div class="w-full h-3.5 bg-slate-950 rounded-full overflow-hidden border border-slate-700 relative">
+                    <div id="obsMeterBar" class="h-full w-0 transition-all duration-75" style="background: linear-gradient(90deg, #10b981 0%, #10b981 66%, #eab308 67%, #eab308 85%, #ef4444 86%, #ef4444 100%);"></div>
+                    <!-- Yellow Sweet Spot Markers (-20 dB at 66.7%, -9 dB at 85%) -->
+                    <div class="absolute top-0 bottom-0 left-[66.7%] w-[1.5px] bg-yellow-300/90" title="-20 dB Yellow Start"></div>
+                    <div class="absolute top-0 bottom-0 left-[85%] w-[1.5px] bg-red-400/90" title="-9 dB Red Clip Start"></div>
+                </div>
+                <div class="flex justify-between text-[9px] font-mono text-slate-500">
+                    <span>-60 dB (Green)</span>
+                    <span class="text-yellow-300 font-bold">-20 to -9 dB (Sweet Spot)</span>
+                    <span class="text-red-400">0 dB (Clip)</span>
+                </div>
+            </div>
+
+            <!-- One-Click Preset, Bypass, Bake & SVG Export -->
+            <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" id="obsApplyProPresetBtn" class="py-1.5 px-2.5 rounded-lg bg-[#ac8e0f] hover:brightness-110 text-white text-[10.5px] font-extrabold border border-white/60 cursor-pointer">
+                    ⚡ Cpaws Pro Mic Preset
+                </button>
+                <button type="button" id="obsBypassAllBtn" class="py-1.5 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[10.5px] font-bold border border-slate-600 cursor-pointer">
+                    ↺ Bypass All Filters
+                </button>
+                <button type="button" id="obsBakeTakeBtn" class="py-1.5 px-2.5 rounded-lg bg-emerald-700/90 hover:bg-emerald-600 text-white text-[10.5px] font-extrabold border border-emerald-400/50 cursor-pointer">
+                    ✔ Apply OBS Chain to Take
+                </button>
+                <button type="button" id="obsExportSvgBtn" class="py-1.5 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[#fde047] text-[10.5px] font-extrabold border border-[#ac8e0f]/60 cursor-pointer">
+                    ⬇ Export ReaEQ SVG
+                </button>
+            </div>
+
+            <!-- Filter 1: Noise Suppression (RNNoise / Speex) -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-sky-300">1. Noise Suppression</span>
+                    <input type="checkbox" id="obsNsToggle" class="w-4 h-4 accent-[#ac8e0f] cursor-pointer">
+                </div>
+                <div class="bg-[#070a12] border border-slate-800 rounded-lg px-2 py-1">
+                    <svg id="obsSvgNs" viewBox="0 0 320 36" class="w-full h-9 overflow-visible">
+                        <line x1="0" y1="28" x2="320" y2="28" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3" />
+                        <path id="obsSvgNsPath" d="M 0 28 L 320 28" fill="none" stroke="#38bdf8" stroke-width="2" />
+                    </svg>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-[10px]">
+                    <div>
+                        <label class="text-slate-400 font-bold block mb-0.5">Method</label>
+                        <select id="obsNsMethodSelect" class="w-full bg-slate-950 text-white border border-slate-700 rounded px-1.5 py-1">
+                            <option value="RNNoise" selected>RNNoise (Good Quality)</option>
+                            <option value="Speex">Speex (Low CPU)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <div class="flex justify-between"><span>Suppression Level</span><span id="obsNsLevelLbl" class="font-mono text-[#fde047]">-30 dB</span></div>
+                        <input type="range" id="obsNsLevelSlider" min="-60" max="0" value="-30" step="1">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter 2: Noise Gate -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-indigo-300">2. Noise Gate (Keyboard / Background Cut)</span>
+                    <input type="checkbox" id="obsGateToggle" class="w-4 h-4 accent-[#ac8e0f] cursor-pointer">
+                </div>
+                <div class="bg-[#070a12] border border-slate-800 rounded-lg px-2 py-1">
+                    <svg id="obsSvgGate" viewBox="0 0 320 38" class="w-full h-9 overflow-visible">
+                        <line x1="0" y1="34" x2="320" y2="4" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3" />
+                        <path id="obsSvgGatePath" d="M 0 34 L 120 34 L 145 18 L 320 4" fill="none" stroke="#818cf8" stroke-width="2.2" />
+                        <circle id="obsSvgGateCloseNode" cx="120" cy="34" r="3.2" fill="#ffffff" stroke="#818cf8" stroke-width="1.8" />
+                        <circle id="obsSvgGateOpenNode" cx="145" cy="18" r="3.2" fill="#fde047" stroke="#818cf8" stroke-width="1.8" />
+                    </svg>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-[10px]">
+                    <div>
+                        <div class="flex justify-between"><span>Close Threshold</span><span id="obsGateCloseLbl" class="font-mono text-[#fde047]">-32 dB</span></div>
+                        <input type="range" id="obsGateCloseSlider" min="-70" max="-5" value="-32" step="1">
+                    </div>
+                    <div>
+                        <div class="flex justify-between"><span>Open Threshold</span><span id="obsGateOpenLbl" class="font-mono text-[#fde047]">-26 dB</span></div>
+                        <input type="range" id="obsGateOpenSlider" min="-65" max="0" value="-26" step="1">
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-[10px]">
+                    <div>
+                        <div class="flex justify-between"><span>Attack</span><span id="obsGateAtkLbl" class="font-mono text-slate-300">25ms</span></div>
+                        <input type="range" id="obsGateAtkSlider" min="5" max="100" value="25" step="5">
+                    </div>
+                    <div>
+                        <div class="flex justify-between"><span>Hold</span><span id="obsGateHoldLbl" class="font-mono text-slate-300">200ms</span></div>
+                        <input type="range" id="obsGateHoldSlider" min="20" max="500" value="200" step="10">
+                    </div>
+                    <div>
+                        <div class="flex justify-between"><span>Release</span><span id="obsGateRelLbl" class="font-mono text-slate-300">150ms</span></div>
+                        <input type="range" id="obsGateRelSlider" min="20" max="500" value="150" step="10">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter 3: VST 2.x ReaEQ (4-Band Reaper Parametric EQ + Live SVG Generator) -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-emerald-300">3. VST 2.x • ReaEQ (Reaper 4-Band EQ)</span>
+                    <input type="checkbox" id="obsEqToggle" class="w-4 h-4 accent-[#ac8e0f] cursor-pointer">
+                </div>
+                <div class="bg-[#070a12] border border-slate-800 rounded-lg px-2 py-1">
+                    <svg id="obsSvgReaEq" viewBox="0 0 320 56" class="w-full h-14 overflow-visible" xmlns="http://www.w3.org/2000/svg">
+                        <line x1="0" y1="28" x2="320" y2="28" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3" />
+                        <path id="obsSvgReaEqArea" d="M 0 28 L 320 28 L 320 56 L 0 56 Z" fill="#34d399" fill-opacity="0.16" />
+                        <path id="obsSvgReaEqPath" d="M 0 28 L 320 28" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" />
+                        <circle id="obsEqNode1" cx="55" cy="28" r="3.5" fill="#ffffff" stroke="#34d399" stroke-width="1.8" />
+                        <circle id="obsEqNode2" cx="120" cy="28" r="3.5" fill="#ffffff" stroke="#34d399" stroke-width="1.8" />
+                        <circle id="obsEqNode3" cx="205" cy="28" r="3.5" fill="#ffffff" stroke="#34d399" stroke-width="1.8" />
+                        <circle id="obsEqNode4" cx="280" cy="28" r="3.5" fill="#ffffff" stroke="#34d399" stroke-width="1.8" />
+                    </svg>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-[10px]">
+                    <div>
+                        <div class="flex justify-between"><span>Band 1 • Low (95Hz)</span><span id="obsEqB1Lbl" class="font-mono text-[#fde047]">+3.0dB</span></div>
+                        <input type="range" id="obsEqB1Slider" min="-12" max="12" value="3" step="0.5">
+                    </div>
+                    <div>
+                        <div class="flex justify-between"><span>Band 2 • Mud (320Hz)</span><span id="obsEqB2Lbl" class="font-mono text-[#fde047]">-3.0dB</span></div>
+                        <input type="range" id="obsEqB2Slider" min="-12" max="12" value="-3" step="0.5">
+                    </div>
+                    <div>
+                        <div class="flex justify-between"><span>Band 3 • Pres (3.2kHz)</span><span id="obsEqB3Lbl" class="font-mono text-[#fde047]">+2.5dB</span></div>
+                        <input type="range" id="obsEqB3Slider" min="-12" max="12" value="2.5" step="0.5">
+                    </div>
+                    <div>
+                        <div class="flex justify-between"><span>Band 4 • Air (10kHz)</span><span id="obsEqB4Lbl" class="font-mono text-[#fde047]">+3.0dB</span></div>
+                        <input type="range" id="obsEqB4Slider" min="-12" max="12" value="3" step="0.5">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter 4: Compressor -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-amber-300">4. Compressor</span>
+                    <input type="checkbox" id="obsCompToggle" class="w-4 h-4 accent-[#ac8e0f] cursor-pointer">
+                </div>
+                <div class="bg-[#070a12] border border-slate-800 rounded-lg px-2 py-1">
+                    <svg id="obsSvgComp" viewBox="0 0 320 38" class="w-full h-9 overflow-visible">
+                        <line x1="0" y1="34" x2="320" y2="4" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3" />
+                        <path id="obsSvgCompPath" d="M 0 34 L 160 19 L 320 12" fill="none" stroke="#fbbf24" stroke-width="2.2" />
+                        <circle id="obsSvgCompNode" cx="160" cy="19" r="3.4" fill="#ffffff" stroke="#fbbf24" stroke-width="1.8" />
+                    </svg>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-[10px]">
+                    <div>
+                        <div class="flex justify-between"><span>Ratio</span><span id="obsCompRatioLbl" class="font-mono text-[#fde047]">4.0:1</span></div>
+                        <input type="range" id="obsCompRatioSlider" min="1" max="16" value="4" step="0.5">
+                    </div>
+                    <div>
+                        <div class="flex justify-between"><span>Threshold</span><span id="obsCompThresLbl" class="font-mono text-[#fde047]">-18dB</span></div>
+                        <input type="range" id="obsCompThresSlider" min="-40" max="0" value="-18" step="1">
+                    </div>
+                    <div>
+                        <div class="flex justify-between"><span>Out Gain</span><span id="obsCompGainLbl" class="font-mono text-[#fde047]">+3.0dB</span></div>
+                        <input type="range" id="obsCompGainSlider" min="0" max="12" value="3" step="0.5">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-[10px]">
+                    <div>
+                        <div class="flex justify-between"><span>Attack</span><span id="obsCompAtkLbl" class="font-mono text-slate-300">6 ms</span></div>
+                        <input type="range" id="obsCompAtkSlider" min="1" max="60" value="6" step="1">
+                    </div>
+                    <div>
+                        <div class="flex justify-between"><span>Release</span><span id="obsCompRelLbl" class="font-mono text-slate-300">60 ms</span></div>
+                        <input type="range" id="obsCompRelSlider" min="20" max="400" value="60" step="10">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter 5: Gain & Filter 6: Limiter -->
+            <div class="grid grid-cols-2 gap-2">
+                <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-extrabold text-cyan-300">5. Gain</span>
+                        <input type="checkbox" id="obsGainToggle" class="w-3.5 h-3.5 accent-[#ac8e0f] cursor-pointer">
+                    </div>
+                    <div class="flex justify-between text-[10px]">
+                        <span>Boost/Cut</span>
+                        <span id="obsGainDbLbl" class="font-mono text-[#fde047]">+2.0 dB</span>
+                    </div>
+                    <input type="range" id="obsGainDbSlider" min="-18" max="18" value="2" step="0.5">
+                </div>
+
+                <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-extrabold text-red-400">6. Limiter</span>
+                        <input type="checkbox" id="obsLimToggle" class="w-3.5 h-3.5 accent-[#ac8e0f] cursor-pointer">
+                    </div>
+                    <div class="flex justify-between text-[10px]">
+                        <span>Threshold</span>
+                        <span id="obsLimThresLbl" class="font-mono text-[#fde047]">-3.0 dB</span>
+                    </div>
+                    <input type="range" id="obsLimThresSlider" min="-18" max="0" value="-3" step="0.5">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRO VOICE CLEANER MODAL (FL Studio + BandLab Edition — Edison Denoise, Limiter Gate, Rumble EQ, Breath Clean, Auto-Clean on Monitor & Record) -->
+    <div id="voiceCleanerModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+        <div class="w-full max-w-lg max-h-[92dvh] bg-[#111622]/98 backdrop-blur-xl border-2 border-emerald-400/80 rounded-2xl p-4 sm:p-5 shadow-[0_24px_60px_rgba(0,0,0,0.92)] text-left text-slate-100 flex flex-col gap-3 select-none">
+
+            <!-- Header -->
+            <header class="flex items-center justify-between border-b border-slate-800 pb-3 shrink-0">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="min-w-0">
+                        <h2 class="text-sm font-black text-white tracking-wide truncate">Pro Voice Cleaner</h2>
+                        <p class="text-[11px] text-emerald-300/90 truncate">Edison Denoise • Limiter Gate • Rumble EQ • Breath Clean</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <label class="inline-flex items-center cursor-pointer gap-1.5" title="Auto-Clean Live Monitoring &amp; Recordings">
+                        <span class="text-[10px] font-extrabold text-emerald-300">AUTO</span>
+                        <input type="checkbox" id="vcMasterAutoToggle" class="sr-only peer">
+                        <div class="relative w-9 h-5 bg-slate-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
+                    </label>
+                    <button type="button" id="closeVoiceCleanerBtn" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-red-600/80 text-white text-xs font-bold cursor-pointer">✕</button>
+                </div>
+            </header>
+
+            <!-- Vocal Audio Loader & Waveform Preview -->
+            <section class="bg-slate-900/90 p-3 rounded-xl border border-slate-800 space-y-2.5 shrink-0">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="min-w-0 flex-1">
+                        <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Active Vocal Track (Timeline / File)</div>
+                        <div id="vcTrackNameLbl" class="text-xs font-extrabold text-white truncate">No audio loaded yet (Record or Load Audio)</div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <input type="file" id="vcAudioFileInput" accept="audio/*" class="hidden">
+                        <button type="button" id="vcUploadBtn" class="px-3 py-1.5 rounded-lg bg-[#ac8e0f] hover:bg-[#c4a314] text-white text-[11px] font-extrabold border border-white/40 cursor-pointer transition-all">
+                            📁 Load Audio
+                        </button>
+                        <button type="button" id="vcDownloadWavBtn" disabled class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-emerald-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-[11px] font-extrabold border border-slate-700 cursor-pointer transition-all" title="Download Cleaned Vocal as WAV">
+                            ⬇ WAV
+                        </button>
+                    </div>
+                </div>
+                <div class="w-full h-16 bg-slate-950/95 rounded-lg border border-slate-800 overflow-hidden relative">
+                    <canvas id="vcWaveformCanvas" class="w-full h-full block"></canvas>
+                </div>
+            </section>
+
+            <!-- Scrollable Voice Cleaner Stages -->
+            <div class="vc-scroll flex-1 min-h-0 overflow-y-auto pr-1 space-y-2.5">
+
+                <!-- Step 1: FL Studio Edison — Acquire Noise Profile & Spectral Denoise -->
+                <div class="space-y-2 bg-slate-900/90 p-3 rounded-xl border border-emerald-500/35">
+                    <div class="flex items-center justify-between gap-2 text-[11px]">
+                        <span class="font-extrabold text-emerald-300">1. Edison Noise Profile &amp; Denoise</span>
+                        <button type="button" id="vcAcquireProfileBtn" class="px-2.5 py-1 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 text-white text-[10px] font-extrabold cursor-pointer transition-all">
+                            🎯 Acquire Profile
+                        </button>
+                    </div>
+                    <div id="vcNoiseProfileBadge" class="text-[10px] font-mono text-slate-300 bg-slate-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5">
+                        Noise Profile: Auto-Scan Quietest 22% Room Tone
+                    </div>
+                    <div class="space-y-1">
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span class="font-bold text-slate-200">🔇 Denoise Amount (Hiss, Fan &amp; Hum)</span>
+                            <span id="vcNoiseValLbl" class="font-mono font-bold text-emerald-300">85%</span>
+                        </div>
+                        <input type="range" id="vcNoiseSlider" min="0" max="100" value="85" step="5" class="w-full">
+                    </div>
+                    <div class="space-y-1">
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span class="font-bold text-slate-300">Edison Threshold (Sensitivity)</span>
+                            <span id="vcEdisonThreshLbl" class="font-mono font-bold text-cyan-300">-36 dB</span>
+                        </div>
+                        <input type="range" id="vcEdisonThreshSlider" min="-60" max="-12" value="-36" step="1" class="w-full">
+                    </div>
+                </div>
+
+                <!-- Step 2: FL Studio Fruity Limiter — Noise Gate (Threshold + Smooth Release) -->
+                <div class="space-y-2 bg-slate-900/90 p-3 rounded-xl border border-slate-800">
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span class="font-extrabold text-sky-300">2. Fruity Limiter Noise Gate (Between Lines)</span>
+                        <span id="vcGateStatusBadge" class="text-[9.5px] font-mono font-bold px-1.5 py-0.5 rounded bg-sky-600/30 text-sky-300 border border-sky-500/40">SMOOTH GATE</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between text-[10.5px]">
+                                <span class="text-slate-300 font-bold">Gate Thresh</span>
+                                <span id="vcGateThreshLbl" class="font-mono font-bold text-white">-40 dB</span>
+                            </div>
+                            <input type="range" id="vcGateThreshSlider" min="-65" max="-15" value="-40" step="1" class="w-full">
+                        </div>
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between text-[10.5px]">
+                                <span class="text-slate-300 font-bold">Smooth Release</span>
+                                <span id="vcGateRelLbl" class="font-mono font-bold text-white">85 ms</span>
+                            </div>
+                            <input type="range" id="vcGateRelSlider" min="20" max="300" value="85" step="5" class="w-full">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Mouth Breath Removal Options (Remove All / Soften / Keep) -->
+                <div class="space-y-2 bg-slate-900/90 p-3 rounded-xl border border-emerald-500/35">
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span class="font-extrabold text-amber-300">3. Mouth Breath Removal Options</span>
+                        <span id="vcBreathModeBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-600 text-white">AUTO REMOVE ALL</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-1.5" id="vcBreathModeGroup">
+                        <button type="button" data-vc-breath-mode="remove_all" class="px-2 py-1.5 rounded-lg text-[10px] font-extrabold bg-emerald-600 text-white border border-emerald-300 cursor-pointer transition-all">
+                            Remove All Breaths
+                        </button>
+                        <button type="button" data-vc-breath-mode="soften" class="px-2 py-1.5 rounded-lg text-[10px] font-extrabold bg-slate-800 text-slate-300 hover:text-white border border-slate-700 cursor-pointer transition-all">
+                            Soften (-12dB)
+                        </button>
+                        <button type="button" data-vc-breath-mode="keep" class="px-2 py-1.5 rounded-lg text-[10px] font-extrabold bg-slate-800 text-slate-300 hover:text-white border border-slate-700 cursor-pointer transition-all">
+                            Keep Breaths
+                        </button>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] pt-0.5">
+                        <span class="font-bold text-slate-300">Breath Cut Depth</span>
+                        <span id="vcBreathDepthLbl" class="font-mono font-bold text-[#fde047]">100%</span>
+                    </div>
+                    <input type="range" id="vcBreathDepthSlider" min="0" max="100" value="100" step="5" class="w-full">
+                </div>
+
+                <!-- Step 4: Parametric EQ Low-Cut Rumble & Room Echo Clean -->
+                <div class="space-y-2 bg-slate-900/90 p-3 rounded-xl border border-slate-800">
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span class="font-extrabold text-slate-200">4. Parametric EQ Rumble Cut &amp; Room Clean</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between text-[10.5px]">
+                                <span class="text-slate-300 font-bold">Low-Cut HP</span>
+                                <span id="vcHpFreqLbl" class="font-mono font-bold text-amber-300">85 Hz</span>
+                            </div>
+                            <input type="range" id="vcHpFreqSlider" min="40" max="160" value="85" step="5" class="w-full">
+                        </div>
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between text-[10.5px]">
+                                <span class="text-slate-300 font-bold">Room Echo</span>
+                                <span id="vcRoomCleanLbl" class="font-mono font-bold text-cyan-300">65%</span>
+                            </div>
+                            <input type="range" id="vcRoomCleanSlider" min="0" max="100" value="65" step="5" class="w-full">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 5: Instant Zero-Scratch A/B Audition (Clean vs Original vs Removed Noise Only) -->
+                <div class="space-y-1.5 bg-slate-950/90 p-3 rounded-xl border border-slate-800">
+                    <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">5. A/B Audition Before Applying</div>
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <button type="button" id="vcPreviewCleanBtn" class="py-1.5 px-2 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 text-white font-extrabold text-[10.5px] cursor-pointer transition-all">
+                            ▶ Clean
+                        </button>
+                        <button type="button" id="vcPreviewOrigBtn" class="py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-extrabold text-[10.5px] border border-slate-700 cursor-pointer transition-all">
+                            🎧 Original
+                        </button>
+                        <button type="button" id="vcPreviewNoiseOnlyBtn" class="py-1.5 px-2 rounded-lg bg-amber-600/80 hover:bg-amber-500 text-white font-extrabold text-[10.5px] cursor-pointer transition-all" title="Hear ONLY the removed background noise to verify 0% voice loss">
+                            🔇 Noise Only
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Live Voice Cleaner Telemetry Status -->
+                <div id="vcStatusReadout" class="text-[10.5px] font-mono text-emerald-300 bg-slate-950/90 border border-slate-800 rounded-lg px-2.5 py-2">
+                    Ready • Auto-activates when Live Monitoring is ON, or record/load a vocal to clean.
+                </div>
+            </div>
+
+            <!-- Fixed Footer Action Buttons -->
+            <footer class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800 shrink-0">
+                <button type="button" id="vcRestoreOrigBtn" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-extrabold text-xs border border-slate-600 cursor-pointer transition-all">
+                    ↺ Restore Original
+                </button>
+                <button type="button" id="vcApplyCleanBtn" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-xs shadow-lg cursor-pointer transition-all">
+                    ✨ Clean Vocal Now
+                </button>
+            </footer>
+        </div>
+    </div>
+
+    <!-- BandLab-Style Time Signature Modal -->
+    <div id="timeSigModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+        <div class="w-full max-w-sm bg-[#161922] border border-slate-700/90 rounded-2xl p-5 shadow-2xl text-center space-y-5">
+            <h2 class="text-sm font-extrabold tracking-wide text-white">Time Signature</h2>
+
+            <div class="space-y-2">
+                <div class="text-xs font-semibold text-slate-400">Beats per bar</div>
+                <div class="flex items-center justify-between px-4">
+                    <button type="button" id="tsBeatsMinusBtn" class="w-11 h-11 rounded-full bg-slate-800/80 hover:bg-slate-700 text-white text-2xl font-light flex items-center justify-center cursor-pointer transition-colors active:scale-95">−</button>
+                    <span id="tsBeatsValDisplay" class="text-4xl font-extrabold text-white font-mono min-w-[3rem]">4</span>
+                    <button type="button" id="tsBeatsPlusBtn" class="w-11 h-11 rounded-full bg-slate-800/80 hover:bg-slate-700 text-white text-2xl font-light flex items-center justify-center cursor-pointer transition-colors active:scale-95">+</button>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <div class="text-xs font-semibold text-slate-400">Note Value</div>
+                <div class="flex items-center justify-between px-4">
+                    <button type="button" id="tsNoteMinusBtn" class="w-11 h-11 rounded-full bg-slate-800/80 hover:bg-slate-700 text-white text-2xl font-light flex items-center justify-center cursor-pointer transition-colors active:scale-95">−</button>
+                    <span id="tsNoteValDisplay" class="text-4xl font-extrabold text-white font-mono min-w-[3rem]">4</span>
+                    <button type="button" id="tsNotePlusBtn" class="w-11 h-11 rounded-full bg-slate-800/80 hover:bg-slate-700 text-white text-2xl font-light flex items-center justify-center cursor-pointer transition-colors active:scale-95">+</button>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-slate-800 px-2">
+                <button type="button" id="tsCancelBtn" class="px-4 py-2 text-xs font-bold text-slate-300 hover:text-white cursor-pointer">Cancel</button>
+                <button type="button" id="tsOkBtn" class="px-5 py-2 rounded-xl bg-[#ac8e0f] hover:brightness-110 text-white text-xs font-extrabold border border-white/60 cursor-pointer">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl bg-slate-900 border border-[#ac8e0f]/70 text-slate-100 text-xs font-semibold shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+        Ready
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
